@@ -1,0 +1,3714 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- DaeMusic V3.5 Interactive Preview (Single-File, No React, No Tailwind) -->
+  <title>DaeMusic</title>
+  <style>
+    /* Global reset & baseline typography */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", sans-serif;
+    }
+
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      background-color: #07111a !important;
+      color: #ffffff;
+      overflow: hidden !important;
+      position: fixed !important;
+      inset: 0 !important;
+    }
+
+    input[type="file"] {
+      display: none !important;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -webkit-touch-callout: default !important;
+      touch-action: manipulation !important;
+    }
+
+    .input-clear-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-clear-wrap .dialog-input {
+      padding-right: 38px;
+    }
+
+    .input-clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #e4e4e7;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .input-clear-btn:active {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(0.92);
+    }
+
+    /* Apple / iOS inline emoji image styling */
+    img.ios-emoji {
+      width: 1.12em;
+      height: 1.12em;
+      vertical-align: -0.18em;
+      display: inline-block;
+      margin: 0 0.04em;
+      pointer-events: none;
+    }
+
+    /* Full-bleed dynamic blur background canvas */
+    #bg-canvas {
+      position: fixed;
+      inset: -36px;
+      width: calc(100% + 72px);
+      height: calc(100% + 72px);
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(42px) brightness(0.75);
+      transform: translate3d(0, 0, 0) scale(1.08);
+      will-change: transform, filter;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .bg-dim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, rgba(12, 26, 40, 0.12) 0%, rgba(0, 0, 0, 0.68) 100%);
+      pointer-events: none;
+    }
+
+    /* Top-right floating circular button bar (V3.5: 6 buttons, 285px + 16px right = 301px) */
+    .top-right-bar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      pointer-events: auto;
+    }
+
+    .top-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(44, 44, 46, 0.76);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #0a84ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-circle-btn.active {
+      background: rgba(10, 132, 255, 0.28);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+    }
+
+    .top-circle-btn:active {
+      transform: scale(0.92);
+      background: rgba(64, 64, 68, 0.9);
+    }
+
+    /* Blur intensity popover */
+    .blur-popover {
+      display: none;
+      position: fixed;
+      top: 64px;
+      right: 16px;
+      z-index: 9000;
+      width: 224px;
+      background: rgba(34, 34, 38, 0.95);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .blur-popover.active {
+      display: flex;
+    }
+
+    .blur-pop-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Exact symmetrical center stage */
+    .center-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      pointer-events: none;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      pointer-events: auto;
+    }
+
+    .ios-widget {
+      width: 100%;
+      background: rgba(32, 34, 40, 0.48);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border-radius: 36px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: none;
+      outline: none;
+    }
+
+    /* Seamless 2-page horizontal swipe viewport */
+    .widget-swipe-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .widget-swipe-track {
+      display: flex;
+      align-items: stretch;
+      width: 200%;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .widget-swipe-track.dragging {
+      transition: none;
+    }
+
+    .widget-page {
+      width: 50%;
+      flex: 0 0 50%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1:1 Album cover container */
+    .cover-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      background: radial-gradient(circle at 30% 25%, #1d4e68 0%, #0d1c26 60%, #070d14 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(0);
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 20px;
+    }
+
+    .cover-video {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* V3.5: YouTube cover mount toggle */
+    .yt-cover-mount {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #000000;
+      transition: opacity 0.22s ease;
+    }
+
+    .yt-cover-mount.yt-video-visible {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .yt-mock-player {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #1b0b12 0%, #0b1320 55%, #06090f 100%);
+      overflow: hidden;
+    }
+
+    .yt-mock-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .yt-mock-hud {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .yt-mock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 0, 51, 0.88);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 14px rgba(255, 0, 51, 0.45);
+    }
+
+    .yt-mock-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.58);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .yt-mock-sub {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.78);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    /* Song title, artist, and 6-bar equalizer */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      gap: 12px;
+    }
+
+    .meta-text {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .title-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+      line-height: 1.25;
+      position: relative;
+      width: 100%;
+    }
+
+    .title-anim-inner {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform, filter, opacity;
+    }
+
+    @keyframes titleShimmerGlow {
+      0% {
+        background-position: 200% center;
+        text-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+      }
+      50% {
+        text-shadow: 0 0 16px rgba(125, 211, 252, 0.9);
+      }
+      100% {
+        background-position: -200% center;
+        text-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+      }
+    }
+
+    .title-anim-inner.fx-shimmer {
+      background: linear-gradient(90deg, #ffffff 0%, #ffffff 35%, #7dd3fc 50%, #ffffff 65%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: titleShimmerGlow 2.8s linear infinite;
+    }
+
+    @keyframes titleFloatingWave {
+      0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+      25% { transform: translate3d(2px, -2.5px, 0) rotate(-0.8deg); }
+      50% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+      75% { transform: translate3d(-2px, 2px, 0) rotate(0.8deg); }
+    }
+
+    .title-anim-inner.fx-wave {
+      animation: titleFloatingWave 3.2s ease-in-out infinite;
+    }
+
+    .artist-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.65);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .eq-wave {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 2px;
+      height: 4px;
+      will-change: height;
+    }
+
+    /* Duration scrubber without circular knob */
+    .duration-area {
+      margin-top: 16px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    input[type="range"].slider-fill {
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(255, 255, 255, 0.85) var(--progress, 0%),
+        rgba(255, 255, 255, 0.22) var(--progress, 0%),
+        rgba(255, 255, 255, 0.22) 100%
+      );
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      border: none;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 0;
+      height: 0;
+      opacity: 0;
+      border: none;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Symmetrical 3-Slot Playback Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      align-items: center;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    .side-slot {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-btns {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .ctrl-btn {
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, color 0.18s ease;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.88);
+    }
+
+    .aux-btn {
+      width: 34px;
+      height: 34px;
+      color: rgba(255, 255, 255, 0.42);
+      position: relative;
+    }
+
+    .aux-btn.active {
+      color: #ffffff;
+    }
+
+    .repeat-one-badge {
+      position: absolute;
+      top: 4px;
+      right: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      display: none;
+      pointer-events: none;
+    }
+
+    .aux-btn.repeat-one .repeat-one-badge {
+      display: block;
+    }
+
+    .play-pause-btn {
+      width: 44px;
+      height: 44px;
+    }
+
+    /* Volume slider */
+    .volume-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    .vol-icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      color: rgba(255, 255, 255, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Bottom device pill */
+    .pill-area {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+      margin-bottom: 2px;
+    }
+
+    .device-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 7px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .device-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Page dots indicator */
+    .page-dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .page-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .page-dot.active {
+      width: 16px;
+      background: #ffffff;
+    }
+
+    /* Page 2: Synchronized Lyrics View (V3.5: zoom scale(1.03) kept, overflow prevented) */
+    .lyrics-page-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 492px;
+      max-height: 492px;
+      overflow: hidden;
+    }
+
+    .lyrics-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+
+    .lyrics-seg-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lyrics-seg-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .lyrics-seg-btn.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .lyrics-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lyrics-round-play {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lyrics-edit-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .lyrics-scroll-container {
+      flex: 1;
+      height: 440px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 8px 32px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      scroll-behavior: smooth;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 92%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 92%, transparent 100%);
+    }
+
+    .lyrics-scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lyric-line {
+      width: 96%;
+      max-width: 96%;
+      box-sizing: border-box;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: rgba(255, 255, 255, 0.36);
+      transition: color 0.25s ease, transform 0.25s ease, margin 0.25s ease;
+      cursor: pointer;
+      transform-origin: left center;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .lyric-line.past {
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    .lyric-line.active {
+      color: #ffffff;
+      transform: scale(1.03);
+      margin-bottom: 5px;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.28);
+    }
+
+    /* Toast banner */
+    .toast-banner {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(38, 38, 42, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 12000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      max-width: 88%;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modals & Bottom sheets */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 10000;
+      pointer-events: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-overlay.layer-top {
+      z-index: 11000;
+    }
+
+    .modal-center {
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-bottom {
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .dialog-card {
+      width: 100%;
+      max-width: 348px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #1c1c20;
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .dialog-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .dialog-subtitle {
+      font-size: 12px;
+      color: #8e8e93;
+      text-align: center;
+      margin-top: -6px;
+    }
+
+    .dialog-input {
+      width: 100%;
+      background: #141417;
+      border: 1px solid #3a3a3c;
+      border-radius: 12px;
+      padding: 12px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .dialog-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 13px;
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .dialog-btn.primary { background: #0a84ff; color: #ffffff; }
+    .dialog-btn.secondary { background: #323236; color: #ffffff; }
+
+    /* Title FX & Export Preset Chips */
+    .fx-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fx-chip {
+      background: #141417;
+      border: 1.5px solid #323238;
+      border-radius: 12px;
+      padding: 10px 8px;
+      color: #d4d4d8;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .fx-chip.active {
+      border-color: #0a84ff;
+      background: rgba(10, 132, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .fx-chip.full-span {
+      grid-column: span 2;
+    }
+
+    .fx-chip-sub {
+      font-size: 10px;
+      font-weight: 500;
+      color: #8e8e93;
+    }
+
+    .fx-chip.active .fx-chip-sub {
+      color: #7dd3fc;
+    }
+
+    /* Lyrics editor */
+    .lyrics-editor-textarea {
+      width: 100%;
+      height: 155px;
+      background: #141417;
+      border: 1px solid #3a3a3c;
+      border-radius: 14px;
+      padding: 12px;
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      resize: none;
+    }
+
+    .tapsync-live-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #141417;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 13px;
+      padding: 9px 12px;
+      gap: 8px;
+    }
+
+    .tapsync-live-box.active {
+      display: flex;
+    }
+
+    .tapsync-tap-btn {
+      background: #30d158;
+      color: #000000;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Crop stage */
+    .crop-stage-wrap {
+      width: 100%;
+      max-width: 240px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      background: #0d0d10;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crop-media-el {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .crop-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.16) 1px, transparent 1px);
+      background-size: 33.333% 33.333%;
+    }
+
+    /* Bottom sheet */
+    .bottom-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: #18181b;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 18px 20px 20px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 5px;
+      background: #48484a;
+      border-radius: 3px;
+      margin: 0 auto 12px auto;
+      flex-shrink: 0;
+    }
+
+    .sheet-heading {
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .sheet-sub {
+      font-size: 12px;
+      color: #8e8e93;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    /* Audio & Export Waveform Trimmer */
+    .trim-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .trim-play-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .trim-time-badge {
+      background: #27272a;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .waveform-editor {
+      position: relative;
+      width: 100%;
+      height: 62px;
+      background: #101012;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .waveform-bars {
+      width: 100%;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .wf-bar {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 2px;
+    }
+
+    .wf-bar.in-range { background: rgba(255, 255, 255, 0.85); }
+    .wf-bar.played { background: #25d366; }
+
+    .trim-selection-box {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 0%;
+      width: 100%;
+      border: 2.5px solid #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .trim-green-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      background: rgba(37, 211, 102, 0.25);
+      border-radius: 8px;
+    }
+
+    .trim-handle {
+      position: absolute;
+      top: -2.5px;
+      bottom: -2.5px;
+      width: 18px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .trim-handle.left { left: -2px; border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+    .trim-handle.right { right: -2px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+    .trim-handle::after {
+      content: "";
+      width: 3px;
+      height: 18px;
+      background: #18181b;
+      border-radius: 2px;
+    }
+
+    .trim-playhead {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 2.5px;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+      left: 0%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Auth & Cloud box */
+    .auth-tab-row {
+      display: flex;
+      background: #18181b;
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #8e8e93;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active { background: #3a3a3c; color: #ffffff; }
+
+    .user-banner {
+      background: #27272a;
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .user-email-text { font-size: 13px; font-weight: 600; color: #0a84ff; }
+    .user-auth-btn {
+      background: #3a3a3c;
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cloud-box {
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.14) 0%, rgba(48, 209, 88, 0.08) 100%);
+      border: 1px solid rgba(10, 132, 255, 0.25);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cloud-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cloud-progress-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cloud-progress-fill {
+      height: 100%;
+      width: 4%;
+      background: linear-gradient(90deg, #0a84ff, #30d158);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* V3.5 Multi-Playlist tabs & actions */
+    .playlist-tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .playlist-tabs-row::-webkit-scrollbar { display: none; }
+
+    .pl-tab-pill {
+      flex: 0 0 auto;
+      background: #27272a;
+      color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pl-tab-pill.active {
+      background: #0a84ff;
+      border-color: #0a84ff;
+      color: #ffffff;
+    }
+
+    .pl-tab-pill.add-btn {
+      background: rgba(48, 209, 88, 0.16);
+      border-color: rgba(48, 209, 88, 0.45);
+      color: #30d158;
+    }
+
+    .pl-manage-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .pl-manage-bar.active { display: flex; }
+
+    .pl-mini-btn {
+      flex: 1;
+      background: #27272a;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .pl-mini-btn.danger {
+      color: #ff453a;
+      background: rgba(255, 69, 58, 0.12);
+      border-color: rgba(255, 69, 58, 0.28);
+      flex: 0 0 auto;
+      padding: 7px 11px;
+    }
+
+    .device-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+      overflow-y: auto;
+      max-height: 220px;
+    }
+
+    .device-row {
+      background: #27272a;
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .device-row.active { border: 1px solid #0a84ff; background: rgba(10, 132, 255, 0.14); }
+    .device-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .device-title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .device-desc { font-size: 11.5px; color: #8e8e93; }
+
+    .yt-pill-tag {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255, 0, 51, 0.22);
+      color: #ff6b81;
+      border-radius: 6px;
+      padding: 1px 6px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .track-delete-btn {
+      background: none;
+      border: none;
+      color: #ff453a;
+      padding: 7px;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .track-delete-btn:active { background: rgba(255, 69, 58, 0.16); }
+
+    .primary-action-btn {
+      width: 100%;
+      background: #0a84ff;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .export-entry-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .export-entry-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.22) 0%, rgba(191, 90, 242, 0.22) 100%);
+      border: 1px solid rgba(10, 132, 255, 0.45);
+      color: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .export-entry-hint {
+      font-size: 10.5px;
+      color: #8e8e93;
+      text-align: center;
+    }
+
+    .sheet-close-btn {
+      width: 100%;
+      background: transparent;
+      color: #8e8e93;
+      border: none;
+      padding: 10px;
+      margin-top: 2px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Checklist row for Multi-Playlist assignment */
+    .pl-check-row {
+      background: #27272a;
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .pl-check-row.checked {
+      border-color: #0a84ff;
+      background: rgba(10, 132, 255, 0.14);
+    }
+
+    .ios-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: #101014;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ios-checkbox.checked { background: #0a84ff; border-color: #0a84ff; }
+
+    /* V3.5: Export Video 9:16 Sheet */
+    .export-preview-stage {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    #export-preview-canvas {
+      width: 144px;
+      height: 256px;
+      border-radius: 16px;
+      background: #07111a;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: block;
+    }
+
+    .export-warn-banner {
+      display: none;
+      background: rgba(255, 159, 10, 0.14);
+      border: 1px solid rgba(255, 159, 10, 0.42);
+      color: #ffd60a;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .export-warn-banner.active { display: block; }
+
+    .export-honest-note {
+      font-size: 10.5px;
+      color: #8e8e93;
+      text-align: center;
+      line-height: 1.38;
+      margin: 8px 0 10px 0;
+    }
+
+    .export-progress-box {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: #121216;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .export-progress-box.active { display: flex; }
+
+    .export-progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .export-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .export-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #0a84ff, #30d158);
+      transition: width 0.08s linear;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FULL-BLEED DYNAMIC BLUR BACKGROUND CANVAS -->
+  <canvas id="bg-canvas" width="256" height="256"></canvas>
+  <div class="bg-dim"></div>
+
+  <!-- TOAST BANNER -->
+  <div id="toast" class="toast-banner"></div>
+
+  <!-- TOP-RIGHT FLOATING BAR: 6 BUTTONS (Video YouTube | Lirik | Potong Audio | Intensitas Buram | Daftar Lagu | Impor) -->
+  <div class="top-right-bar">
+    <!-- 1. VIDEO YOUTUBE -->
+    <button type="button" id="btn-top-youtube" class="top-circle-btn" onclick="toggleYouTubeVideoCover()" title="Tampilkan Video YouTube">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="4" ry="4"></rect>
+        <polygon points="10 9.5 15 12 10 14.5 10 9.5" fill="currentColor" stroke="none"></polygon>
+      </svg>
+    </button>
+
+    <!-- 2. LIRIK -->
+    <button type="button" id="btn-top-lyrics" class="top-circle-btn" onclick="toggleLyricsPage()" title="Lirik Tersinkronisasi">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        <line x1="8" y1="9" x2="16" y2="9"></line>
+        <line x1="8" y1="13" x2="13" y2="13"></line>
+      </svg>
+    </button>
+
+    <!-- 3. POTONG AUDIO -->
+    <button type="button" id="btn-open-trim" class="top-circle-btn" onclick="openTrimSheet()" title="Potong Audio Lagu">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <circle cx="6" cy="6" r="3"></circle>
+        <circle cx="6" cy="18" r="3"></circle>
+        <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+        <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+        <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- 4. INTENSITAS BURAM -->
+    <button type="button" id="btn-open-blur" class="top-circle-btn" onclick="toggleBlurPopover(event)" title="Atur Intensitas Buram Latar">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+      </svg>
+    </button>
+
+    <!-- 5. DAFTAR LAGU -->
+    <button type="button" id="btn-open-playlist" class="top-circle-btn" onclick="openPlaylistSheet()" title="Daftar Lagu & DaeCloud">
+      <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M4 10h16v2H4zm0-4h16v2H4zm0 8h10v2H4zm14 0l4 3-4 3v-6z"/>
+      </svg>
+    </button>
+
+    <!-- 6. IMPOR -->
+    <button type="button" id="btn-open-import" class="top-circle-btn" onclick="triggerMediaImport()" title="Impor Lagu / Ekstrak MP4">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" viewBox="0 0 24 24">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- BLUR INTENSITY POPOVER -->
+  <div id="blur-popover" class="blur-popover">
+    <div class="blur-pop-head">
+      <span>Intensitas Buram</span>
+      <span id="blur-val-label">42px</span>
+    </div>
+    <input type="range" id="blur-slider" class="slider-fill" min="0" max="80" value="42" oninput="updateBgBlur(this.value)">
+  </div>
+
+  <!-- CENTER STAGE -->
+  <div class="center-stage">
+    <div class="app-wrapper">
+      <div class="ios-widget">
+
+        <!-- 2-PAGE HORIZONTAL SWIPE VIEWPORT (LAGU | LIRIK) -->
+        <div class="widget-swipe-viewport" id="widget-swipe-viewport">
+          <div class="widget-swipe-track" id="widget-swipe-track">
+
+            <!-- PAGE 1: PLAYER WIDGET -->
+            <div class="widget-page" id="widget-page-player">
+              <div class="cover-box" id="cover-box" onclick="openCoverModal()" title="Klik untuk ganti cover foto atau video">
+                <div id="yt-cover-mount" class="yt-cover-mount">
+                  <div class="yt-mock-player">
+                    <canvas id="yt-mock-canvas" class="yt-mock-bg-canvas" width="280" height="280"></canvas>
+                    <div class="yt-mock-hud">
+                      <span class="yt-mock-badge">▶ YouTube Video</span>
+                      <span id="yt-mock-time" class="yt-mock-time">0:00</span>
+                      <span id="yt-mock-id" class="yt-mock-sub">ID: dQw4w9WgXcQ</span>
+                    </div>
+                  </div>
+                </div>
+                <img id="album-cover-img" class="cover-img" alt="">
+                <video id="album-cover-video" class="cover-video" muted playsinline preload="auto"></video>
+              </div>
+
+              <!-- SONG INFO & 6-BAR EQUALIZER -->
+              <div class="meta-row">
+                <div class="meta-text" id="title-viewport">
+                  <div id="song-title" class="title-text" onclick="openMetaModal('title')">
+                    <span id="song-title-inner" class="title-anim-inner">DaeMusic</span>
+                  </div>
+                  <div id="artist-name" class="artist-text" onclick="openMetaModal('artist')">Dae mw bobo</div>
+                </div>
+
+                <div id="equalizer" class="eq-wave">
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                </div>
+              </div>
+
+              <!-- DURATION SCRUBBER -->
+              <div class="duration-area">
+                <input type="range" id="progress-bar" class="slider-fill" min="0" max="10000" step="1" value="0" oninput="onSeek(this.value)">
+                <div class="time-row">
+                  <span id="current-time">0:00</span>
+                  <span id="remaining-time">-0:14</span>
+                </div>
+              </div>
+
+              <!-- CONTROLS GRID -->
+              <div class="controls-grid">
+                <div class="side-slot">
+                  <button type="button" id="star-btn" class="ctrl-btn aux-btn" onclick="toggleStar()" title="Favorit">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="center-btns">
+                  <button type="button" class="ctrl-btn" onclick="prevTrack()" title="Sebelumnya">
+                    <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M11.5 12l8.5 6V6l-8.5 6zm-9 0l8.5 6V6l-8.5 6z"/>
+                    </svg>
+                  </button>
+
+                  <button type="button" id="play-btn" class="ctrl-btn play-pause-btn" onclick="togglePlay()" title="Putar / Jeda">
+                    <svg id="pause-icon" width="36" height="36" fill="currentColor" viewBox="0 0 24 24" style="display: none;">
+                      <rect x="6" y="4" width="4.2" height="16" rx="1.5"/>
+                      <rect x="13.8" y="4" width="4.2" height="16" rx="1.5"/>
+                    </svg>
+                    <svg id="play-icon" width="36" height="36" fill="currentColor" viewBox="0 0 24 24" style="margin-left: 3px;">
+                      <path d="M7 5.5v13c0 1.1 1.2 1.8 2.1 1.2l10.2-6.5c.9-.6.9-1.8 0-2.4L9.1 4.3C8.2 3.7 7 4.4 7 5.5z"/>
+                    </svg>
+                  </button>
+
+                  <button type="button" class="ctrl-btn" onclick="nextTrack()" title="Berikutnya">
+                    <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="side-slot">
+                  <button type="button" id="playmode-btn" class="ctrl-btn aux-btn" onclick="cyclePlayMode()" title="Mode Pemutaran: Berurutan">
+                    <svg id="mode-icon-repeat" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <polyline points="17 1 21 5 17 9"></polyline>
+                      <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                      <polyline points="7 23 3 19 7 15"></polyline>
+                      <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                    </svg>
+                    <span class="repeat-one-badge">1</span>
+
+                    <svg id="mode-icon-shuffle" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="display: none;">
+                      <polyline points="16 3 21 3 21 8"></polyline>
+                      <line x1="4" y1="20" x2="21" y2="3"></line>
+                      <polyline points="21 16 21 21 16 21"></polyline>
+                      <line x1="15" y1="15" x2="21" y2="21"></line>
+                      <line x1="4" y1="4" x2="9" y2="9"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- VOLUME AREA -->
+              <div class="volume-area">
+                <span class="vol-icon">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M7 9v6h4l5 5V4l-5 5H7z"/>
+                  </svg>
+                </span>
+                <input type="range" id="volume-bar" class="slider-fill" min="0" max="100" value="75" oninput="onVolumeChange(this.value)">
+                <span class="vol-icon">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                  </svg>
+                </span>
+              </div>
+
+              <!-- BOTTOM DEVICE PILL -->
+              <div class="pill-area">
+                <button type="button" class="device-pill" onclick="openBluetoothSheet()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M6 17H5C3.89543 17 3 16.1046 3 15V7C3 5.89543 3.89543 5 5 5H19C20.1046 5 21 5.89543 21 7V15C21 16.1046 20.1046 17 19 17H18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 14L17 20H7L12 14Z" fill="currentColor"/>
+                  </svg>
+                  <span id="active-device-name">DaeMusic</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- PAGE 2: SYNCHRONIZED LYRICS VIEW -->
+            <div class="widget-page" id="widget-page-lyrics">
+              <div class="lyrics-page-wrap">
+                <div class="lyrics-top-bar">
+                  <div class="lyrics-seg-pill">
+                    <button type="button" class="lyrics-seg-btn" onclick="switchWidgetPage(0)">Lagu</button>
+                    <button type="button" class="lyrics-seg-btn active" onclick="switchWidgetPage(1)">Lirik</button>
+                  </div>
+                  <div class="lyrics-top-actions">
+                    <button type="button" class="lyrics-round-play" onclick="togglePlay()" title="Putar / Jeda">
+                      <svg id="lyrics-play-icon" width="13" height="13" fill="currentColor" viewBox="0 0 24 24" style="margin-left: 1.5px;">
+                        <path d="M8 5v14l11-7z"/>
+                      </svg>
+                      <svg id="lyrics-pause-icon" width="13" height="13" fill="currentColor" viewBox="0 0 24 24" style="display:none;">
+                        <rect x="6" y="4" width="4" height="16" rx="1"/>
+                        <rect x="14" y="4" width="4" height="16" rx="1"/>
+                      </svg>
+                    </button>
+                    <button type="button" class="lyrics-edit-pill" onclick="openLyricsModal()">✎ Edit</button>
+                  </div>
+                </div>
+
+                <div class="lyrics-scroll-container" id="lyrics-scroll-container"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 2-DOT PAGE INDICATOR -->
+        <div class="page-dots-row">
+          <div id="dot-page-0" class="page-dot active" onclick="switchWidgetPage(0)" title="Lagu"></div>
+          <div id="dot-page-1" class="page-dot" onclick="switchWidgetPage(1)" title="Lirik"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input type="file" id="hidden-cover-image" accept="image/*" onchange="handleLocalCoverPick(event)">
+  <input type="file" id="hidden-audio-file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" onchange="handleLocalAudioPick(event)">
+
+  <!-- COVER CHOICE MODAL -->
+  <div id="cover-modal" class="modal-overlay modal-center" onclick="closeModalById('cover-modal', event)">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-title">Ganti Album Cover</div>
+      <div class="dialog-subtitle">Pilih foto atau video bergerak lalu atur posisi crop 1:1</div>
+      <button type="button" class="dialog-btn primary" onclick="closeModalById('cover-modal'); document.getElementById('hidden-cover-image').click();">Pilih Foto (Crop 1:1)</button>
+      <button type="button" class="dialog-btn primary" style="background: #30d158; color: #000;" onclick="closeModalById('cover-modal'); openMockCropModal();">Pilih Video MP4 (Crop &amp; Loop)</button>
+      <button type="button" class="dialog-btn secondary" onclick="closeModalById('cover-modal')">Batal</button>
+    </div>
+  </div>
+
+  <!-- CROP MODAL -->
+  <div id="crop-modal" class="modal-overlay modal-center" onclick="closeModalById('crop-modal', event)">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-title">Sesuaikan Cover 1:1</div>
+      <div class="dialog-subtitle">Pratinjau editor crop 1:1</div>
+      <div class="crop-stage-wrap">
+        <img id="crop-preview-img" class="crop-media-el" alt="">
+        <div class="crop-grid-overlay"></div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="dialog-btn secondary" onclick="closeModalById('crop-modal')">Batal</button>
+        <button type="button" class="dialog-btn primary" onclick="applyCropPreview()">Terapkan Cover</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO WAVEFORM TRIMMER SHEET -->
+  <div id="trim-sheet" class="modal-overlay modal-bottom" onclick="closeTrimSheet(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-heading">Potong Audio Lagu</div>
+      <div class="sheet-sub" id="trim-song-label">Geser pegangan kiri/kanan untuk memilih bagian lagu</div>
+
+      <div class="trim-top-bar">
+        <button type="button" class="trim-play-btn" onclick="toggleTrimPreview()">
+          <svg id="trim-play-svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="trim-pause-svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <div class="trim-time-badge" id="trim-range-readout">0:00 - 0:14 (14 dtk)</div>
+        <div style="width: 36px;"></div>
+      </div>
+
+      <div class="waveform-editor" id="waveform-editor">
+        <div class="waveform-bars" id="waveform-bars"></div>
+        <div class="trim-selection-box" id="trim-selection-box">
+          <div class="trim-green-fill" id="trim-green-fill"></div>
+          <div class="trim-handle left" id="handle-left"></div>
+          <div class="trim-handle right" id="handle-right"></div>
+        </div>
+        <div class="trim-playhead" id="trim-playhead"></div>
+      </div>
+
+      <button type="button" class="primary-action-btn" onclick="applyAudioTrim()">Potong &amp; Simpan ke Playlist</button>
+      <button type="button" class="sheet-close-btn" onclick="closeTrimSheet()">Batal</button>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="modal-overlay modal-center layer-top" onclick="closeModalById('auth-modal', event)">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-title">Akun Khusus DaeMusic APK</div>
+      <div class="dialog-subtitle">Masuk atau daftar untuk DaeCloud Storage 5 GB</div>
+      <div class="auth-tab-row">
+        <div id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Masuk Akun</div>
+        <div id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Buat Akun Baru</div>
+      </div>
+      <input type="text" id="auth-email" class="dialog-input" placeholder="Email / ID DaeMusic" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <input type="password" id="auth-password" class="dialog-input" placeholder="Kata Sandi (min. 6 karakter)">
+      <div class="dialog-actions">
+        <button type="button" class="dialog-btn secondary" onclick="closeModalById('auth-modal')">Batal</button>
+        <button type="button" class="dialog-btn primary" onclick="handleMockAuth()">Masuk Akun</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT CHOICE SHEET (YOUTUBE & LOCAL ONLY — NO TIKTOK) -->
+  <div id="import-choice-modal" class="modal-overlay modal-bottom" onclick="closeModalById('import-choice-modal', event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-heading">Tambah Musik / Cover Media</div>
+      <div class="sheet-sub">Pilih berkas dari HP atau tempel link YouTube</div>
+      <div class="device-group" style="max-height: none;">
+        <div class="device-row" onclick="closeModalById('import-choice-modal'); document.getElementById('link-import-modal').classList.add('active');">
+          <div class="device-left">
+            <svg width="22" height="22" fill="none" stroke="#ff375f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <div>
+              <div class="device-title">Impor via Link YouTube</div>
+              <div class="device-desc">Tempel link lagu YouTube atau YT Music</div>
+            </div>
+          </div>
+          <svg width="18" height="18" fill="none" stroke="#8e8e93" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="device-row" onclick="closeModalById('import-choice-modal'); document.getElementById('hidden-audio-file').click();">
+          <div class="device-left">
+            <svg width="22" height="22" fill="#30d158" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            <div>
+              <div class="device-title">Pilih Berkas Audio (MP3 / M4A / WAV / OGG)</div>
+              <div class="device-desc">Folder Unduhan, Musik HP</div>
+            </div>
+          </div>
+          <svg width="18" height="18" fill="none" stroke="#8e8e93" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <button type="button" class="sheet-close-btn" onclick="closeModalById('import-choice-modal')">Batal</button>
+    </div>
+  </div>
+
+  <!-- YOUTUBE LINK IMPORT MODAL -->
+  <div id="link-import-modal" class="modal-overlay modal-center" onclick="closeModalById('link-import-modal', event)">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-title">Impor Link YouTube</div>
+      <div class="dialog-subtitle">Tempel tautan video atau lagu YouTube</div>
+      <input type="url" id="media-link-input" class="dialog-input" placeholder="https://youtu.be/... atau youtube.com/..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="dialog-actions">
+        <button type="button" class="dialog-btn secondary" onclick="closeModalById('link-import-modal')">Batal</button>
+        <button type="button" class="dialog-btn primary" onclick="submitMockYouTubeImport()">Impor Lagu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- META EDIT MODAL (5 TITLE FX) -->
+  <div id="meta-modal" class="modal-overlay modal-center" onclick="closeModalById('meta-modal', event)">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div id="meta-dialog-title" class="dialog-title">Ubah Judul &amp; Efek Bergerak</div>
+      <div class="input-clear-wrap">
+        <input type="text" id="meta-input" class="dialog-input" placeholder="Tuliskan di sini..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="input-clear-btn" onclick="clearInputField('meta-input')" title="Hapus teks">&times;</button>
+      </div>
+
+      <div id="title-fx-selector-box" style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-size: 12px; font-weight: 600; color: #a1a1aa; text-align: center;">Gaya Animasi Judul</div>
+        <div class="fx-grid">
+          <div class="fx-chip" data-fx="marquee" onclick="selectTitleEffectChip('marquee')">Auto Marquee</div>
+          <div class="fx-chip" data-fx="shimmer" onclick="selectTitleEffectChip('shimmer')">Shimmer Glow</div>
+          <div class="fx-chip" data-fx="wave" onclick="selectTitleEffectChip('wave')">Floating Wave</div>
+          <div class="fx-chip" data-fx="pulse" onclick="selectTitleEffectChip('pulse')">Beat Pulse</div>
+          <div class="fx-chip full-span active" data-fx="static" onclick="selectTitleEffectChip('static')">Statis (Diam)</div>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="dialog-btn secondary" onclick="closeModalById('meta-modal')">Batal</button>
+        <button type="button" class="dialog-btn primary" onclick="saveMetadata()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LYRICS EDITOR & TAP-SYNC MODAL -->
+  <div id="lyrics-modal" class="modal-overlay modal-center" onclick="closeModalById('lyrics-modal', event)">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-title">Lirik Sinkron &amp; Tap-Sync</div>
+      <div class="dialog-subtitle">Tempel lirik biasa atau format .lrc</div>
+      <div id="tapsync-live-box" class="tapsync-live-box">
+        <div style="min-width: 0; flex: 1;">
+          <div style="font-size: 11px; color: #8e8e93;">Baris berikutnya:</div>
+          <div id="tapsync-next-preview" style="font-size: 12.5px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Siap sinkron...</div>
+        </div>
+        <button type="button" class="tapsync-tap-btn" onclick="tapSyncNextLine()">Tap Baris</button>
+      </div>
+      <textarea id="lyrics-editor-textarea" class="lyrics-editor-textarea" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="dialog-actions">
+        <button type="button" class="dialog-btn secondary" onclick="startTapSync()">Tap-Sync</button>
+        <button type="button" class="dialog-btn primary" onclick="saveEditedLyrics()">Simpan Lirik</button>
+      </div>
+      <button type="button" class="sheet-close-btn" style="padding: 6px; margin-top: 0;" onclick="closeModalById('lyrics-modal')">Batal</button>
+    </div>
+  </div>
+
+  <!-- PLAYLIST & DAECLOUD 5 GB SHEET (V3.5: MULTI-PLAYLIST + EKSPOR 9:16 PREVIEW ENTRY) -->
+  <div id="playlist-sheet" class="modal-overlay modal-bottom" onclick="closeModalById('playlist-sheet', event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-heading">Daftar Lagu &amp; DaeCloud</div>
+
+      <div class="user-banner">
+        <div>
+          <div style="font-size: 11px; color: #8e8e93;">Akun Khusus DaeMusic</div>
+          <div id="user-display-email" class="user-email-text">Mode Tamu (Belum Login)</div>
+        </div>
+        <button type="button" class="user-auth-btn" onclick="document.getElementById('auth-modal').classList.add('active')">Login / Daftar</button>
+      </div>
+
+      <div class="cloud-box">
+        <div class="cloud-head-row">
+          <span style="color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            DaeCloud Storage
+          </span>
+          <span id="cloud-usage-text" style="color: #e4e4e7;">2.4 MB / 5120 MB (5 GB)</span>
+        </div>
+        <div class="cloud-progress-bg">
+          <div class="cloud-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- V3.5: MULTI-PLAYLIST TABS -->
+      <div id="playlist-tabs-row" class="playlist-tabs-row"></div>
+      <div id="pl-manage-bar" class="pl-manage-bar">
+        <button type="button" class="pl-mini-btn" onclick="openAssignTracksModal()">+ Atur Lagu</button>
+        <button type="button" class="pl-mini-btn" onclick="openRenamePlaylistModal()">✎ Ubah Nama</button>
+        <button type="button" class="pl-mini-btn danger" onclick="deleteActivePlaylist()">Hapus</button>
+      </div>
+
+      <div id="playlist-container" class="device-group"></div>
+
+      <button type="button" class="primary-action-btn" onclick="closeModalById('playlist-sheet'); triggerMediaImport();">+ Impor Lagu / Ekstrak MP4</button>
+
+      <!-- V3.5: TEMPORARY EXPORT 9:16 ENTRY IN PLAYLIST SHEET -->
+      <div class="export-entry-wrap">
+        <button type="button" class="export-entry-btn" onclick="openExportVideoSheet()">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+            <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
+          </svg>
+          <span>Ekspor Video 9:16 (MP4)</span>
+        </button>
+        <div class="export-entry-hint">Pratinjau penempatan — bisa dipindah ke Ganti Cover</div>
+      </div>
+
+      <button type="button" class="sheet-close-btn" onclick="closeModalById('playlist-sheet')">Tutup</button>
+    </div>
+  </div>
+
+  <!-- V3.5: CREATE / RENAME PLAYLIST MODAL -->
+  <div id="pl-name-modal" class="modal-overlay modal-center layer-top" onclick="closeModalById('pl-name-modal', event)">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div id="pl-name-modal-title" class="dialog-title">Playlist Baru</div>
+      <div class="dialog-subtitle">Mendukung teks biasa &amp; emoji Apple ✨</div>
+      <div class="input-clear-wrap">
+        <input type="text" id="pl-name-input" class="dialog-input" placeholder="Misal: Chill Malam ✨" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="input-clear-btn" onclick="clearInputField('pl-name-input')">&times;</button>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="dialog-btn secondary" onclick="closeModalById('pl-name-modal')">Batal</button>
+        <button type="button" class="dialog-btn primary" onclick="savePlaylistName()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- V3.5: ASSIGN TRACKS TO PLAYLIST CHECKLIST MODAL -->
+  <div id="pl-assign-modal" class="modal-overlay modal-bottom layer-top" onclick="closeModalById('pl-assign-modal', event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-heading">Atur Lagu di Playlist</div>
+      <div class="sheet-sub" id="pl-assign-sub">Centang lagu yang masuk ke playlist tanpa menduplikasi file audio</div>
+      <div id="pl-assign-list" class="device-group" style="max-height: 260px;"></div>
+      <button type="button" class="primary-action-btn" onclick="saveAssignedTracks()">Simpan Isi Playlist</button>
+      <button type="button" class="sheet-close-btn" onclick="closeModalById('pl-assign-modal')">Batal</button>
+    </div>
+  </div>
+
+  <!-- V3.5: EKSPOR VIDEO 9:16 SHEET (OPSI A) -->
+  <div id="export-video-sheet" class="modal-overlay modal-bottom layer-top" onclick="closeExportVideoSheet(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-heading">Ekspor Video 9:16 (MP4)</div>
+      <div class="sheet-sub">Opsi A · Kartu widget + latar blur dinamis tanpa bar atas &amp; lirik</div>
+
+      <div id="export-yt-warn" class="export-warn-banner">
+        Lagu aktif berasal dari YouTube. Ekspor audio offline hanya mendukung audio lokal (<code>decodeAudioData</code>) karena batasan CORS.
+      </div>
+
+      <!-- Pratinjau Frame Hasil (9:16 Canvas) -->
+      <div class="export-preview-stage">
+        <canvas id="export-preview-canvas" width="360" height="640"></canvas>
+      </div>
+
+      <!-- Seleksi Durasi (sama seperti #trim-sheet) -->
+      <div class="trim-top-bar">
+        <button type="button" class="trim-play-btn" onclick="toggleExportPreviewPlay()">
+          <svg id="export-play-svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="export-pause-svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <div class="trim-time-badge" id="export-range-readout">0:00 - 0:14 (14 dtk)</div>
+        <div style="width: 36px;"></div>
+      </div>
+
+      <div class="waveform-editor" id="export-waveform-editor">
+        <div class="waveform-bars" id="export-waveform-bars"></div>
+        <div class="trim-selection-box" id="export-selection-box">
+          <div class="trim-green-fill" id="export-green-fill"></div>
+          <div class="trim-handle left" id="export-handle-left"></div>
+          <div class="trim-handle right" id="export-handle-right"></div>
+        </div>
+        <div class="trim-playhead" id="export-playhead"></div>
+      </div>
+
+      <!-- 4 Preset Resolusi & FPS -->
+      <div class="fx-grid" id="export-preset-grid" style="margin-bottom: 10px;">
+        <div class="fx-chip active" data-preset="720p30" onclick="selectExportPreset('720p30')">
+          <span>720p 30fps</span>
+          <span class="fx-chip-sub">720×1280 · Paling cepat</span>
+        </div>
+        <div class="fx-chip" data-preset="1080p30" onclick="selectExportPreset('1080p30')">
+          <span>1080p 30fps</span>
+          <span class="fx-chip-sub">1080×1920 · Tajam</span>
+        </div>
+        <div class="fx-chip" data-preset="720p60" onclick="selectExportPreset('720p60')">
+          <span>720p 60fps</span>
+          <span class="fx-chip-sub">720×1280 · Mulus</span>
+        </div>
+        <div class="fx-chip" data-preset="1080p60" onclick="selectExportPreset('1080p60')">
+          <span>1080p 60fps</span>
+          <span class="fx-chip-sub">1080×1920 · Paling tajam</span>
+        </div>
+      </div>
+
+      <!-- Render progress bar (0% -> 100%) -->
+      <div id="export-progress-box" class="export-progress-box">
+        <div class="export-progress-head">
+          <span id="export-progress-label">Merender frame...</span>
+          <span id="export-progress-pct">0%</span>
+        </div>
+        <div class="export-progress-track">
+          <div id="export-progress-fill" class="export-progress-fill"></div>
+        </div>
+        <button type="button" class="dialog-btn secondary" style="padding: 8px; font-size: 12.5px;" onclick="cancelExportRender()">Batal</button>
+      </div>
+
+      <div class="export-honest-note">
+        Hanya mendukung audio lokal (decodeAudioData); lagu YouTube diblokir CORS. Dukungan WebCodecs 1080p 60fps &amp; simpan MP4 di APK Android perlu dites langsung.
+      </div>
+
+      <button type="button" id="btn-start-export" class="primary-action-btn" onclick="startExportRender()">Mulai Ekspor MP4</button>
+      <button type="button" class="sheet-close-btn" onclick="closeExportVideoSheet()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- BLUETOOTH DEVICE SHEET -->
+  <div id="bt-sheet" class="modal-overlay modal-bottom" onclick="closeModalById('bt-sheet', event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-heading">Penyambungan Perangkat Bluetooth</div>
+      <div class="sheet-sub">Pilih perangkat audio yang tersedia</div>
+      <div id="bluetooth-devices-list" class="device-group"></div>
+      <button type="button" class="sheet-close-btn" onclick="closeModalById('bt-sheet')">Selesai</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TOAST & HELPERS
+    // =========================================================================
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.innerText = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2600);
+    }
+
+    function closeModalById(id, e) {
+      var m = document.getElementById(id);
+      if (m && (!e || e.target === m)) {
+        m.classList.remove('active');
+      }
+    }
+
+    function clearInputField(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.value = '';
+      el.focus();
+    }
+
+    function formatColonTime(secFloat) {
+      var sInt = Math.max(0, Math.floor(secFloat || 0));
+      var m = Math.floor(sInt / 60);
+      var s = (sInt % 60).toString().padStart(2, '0');
+      return m + ':' + s;
+    }
+
+    // =========================================================================
+    // APPLE EMOJI INLINE RENDERER (CACHE + SAFE FALLBACK)
+    // =========================================================================
+    var appleEmojiHtmlCache = {};
+    var emojiDetectRegex = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/gu;
+
+    function emojiToAppleCodepoint(str) {
+      var pts = [];
+      for (var i = 0; i < str.length; i++) {
+        var cp = str.codePointAt(i);
+        if (cp > 0xffff) i++;
+        if (cp === 0xfe0f) continue;
+        pts.push(cp.toString(16));
+      }
+      return pts.join('-');
+    }
+
+    function escapeHtmlStr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTextWithAppleEmojis(rawText) {
+      var text = String(rawText || '');
+      if (!text) return '';
+      if (appleEmojiHtmlCache[text]) return appleEmojiHtmlCache[text];
+      var html = escapeHtmlStr(text).replace(emojiDetectRegex, function(match) {
+        var hex = emojiToAppleCodepoint(match);
+        if (!hex) return match;
+        var url = 'https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/' + hex + '.png';
+        return '<img class="ios-emoji" src="' + url + '" alt="' + match + '" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.alt))">';
+      });
+      appleEmojiHtmlCache[text] = html;
+      return html;
+    }
+
+    function setElementTextWithAppleEmojis(el, rawText) {
+      if (!el) return;
+      el.innerHTML = renderTextWithAppleEmojis(rawText);
+    }
+
+    // =========================================================================
+    // DEFAULT COVER 600x600 & YOUTUBE DEMO COVER
+    // =========================================================================
+    function createOfflineDefaultCover() {
+      var canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 600;
+      var ctx = canvas.getContext('2d');
+
+      var grad = ctx.createRadialGradient(210, 180, 30, 300, 300, 480);
+      grad.addColorStop(0, '#1e587a');
+      grad.addColorStop(0.45, '#112c42');
+      grad.addColorStop(0.8, '#0b1624');
+      grad.addColorStop(1, '#060a12');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 600);
+
+      var glow = ctx.createRadialGradient(440, 440, 10, 440, 440, 260);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+      glow.addColorStop(0.6, 'rgba(14, 116, 144, 0.10)');
+      glow.addColorStop(1, 'rgba(6, 10, 18, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 600, 600);
+
+      var radii = [132, 168, 206, 244];
+      for (var i = 0; i < radii.length; i++) {
+        ctx.beginPath();
+        ctx.arc(300, 300, radii[i], 0, Math.PI * 2);
+        ctx.lineWidth = i === 1 ? 2 : 1.25;
+        ctx.strokeStyle = 'rgba(125, 211, 252, ' + (0.26 - i * 0.045) + ')';
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 112px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+      ctx.shadowBlur = 28;
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('DAE', 300, 286);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.strokeText('DAE', 300, 286);
+
+      ctx.shadowBlur = 12;
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.9)';
+      ctx.fillText('DaeMusic', 300, 354);
+      ctx.restore();
+      return canvas.toDataURL('image/png');
+    }
+
+    function createDemoYouTubeCover() {
+      var canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 600;
+      var ctx = canvas.getContext('2d');
+      var g = ctx.createRadialGradient(180, 160, 40, 300, 300, 480);
+      g.addColorStop(0, '#6d214f');
+      g.addColorStop(0.5, '#1e2749');
+      g.addColorStop(1, '#090b14');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 600, 600);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 84px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.shadowColor = 'rgba(255, 0, 85, 0.65)';
+      ctx.shadowBlur = 24;
+      ctx.fillText('YT', 300, 275);
+      ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.86)';
+      ctx.fillText('DEMO STREAM', 300, 350);
+      ctx.restore();
+      return canvas.toDataURL('image/png');
+    }
+
+    var OFFLINE_DEFAULT_COVER = createOfflineDefaultCover();
+    var DEMO_YT_COVER = createDemoYouTubeCover();
+
+    // Built-in 14s ambient synth chord WAV Blob
+    function createAmbientSynthWavBlob(durationSec) {
+      var sampleRate = 22050;
+      var totalSamples = Math.floor(sampleRate * durationSec);
+      var dataBytes = totalSamples * 2;
+      var buffer = new ArrayBuffer(44 + dataBytes);
+      var view = new DataView(buffer);
+      function writeStr(offset, str) {
+        for (var i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataBytes, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataBytes, true);
+
+      var chords = [
+        [174.61, 220.00, 261.63, 329.63],
+        [164.81, 196.00, 246.94, 293.66],
+        [146.83, 174.61, 220.00, 261.63],
+        [130.81, 196.00, 246.94, 293.66]
+      ];
+      var chordDur = durationSec / chords.length;
+      for (var n = 0; n < totalSamples; n++) {
+        var t = n / sampleRate;
+        var chordIdx = Math.min(chords.length - 1, Math.floor(t / chordDur));
+        var localT = t - chordIdx * chordDur;
+        var freqs = chords[chordIdx];
+        var env = Math.sin(Math.min(1, localT / chordDur) * Math.PI);
+        var pulse = 0.72 + 0.28 * Math.sin(2 * Math.PI * 1.45 * t);
+        var sum = 0;
+        for (var c = 0; c < freqs.length; c++) {
+          sum += Math.sin(2 * Math.PI * freqs[c] * t) * 0.22;
+          sum += Math.sin(2 * Math.PI * (freqs[c] * 0.5) * t) * 0.14;
+        }
+        var beatPhase = (t * 1.45) % 1;
+        var subKick = Math.exp(-beatPhase * 8.5) * Math.sin(2 * Math.PI * 58 * t) * 0.28;
+        var sample = Math.max(-1, Math.min(1, (sum * env * pulse + subKick) * 0.65));
+        view.setInt16(44 + n * 2, (sample < 0 ? sample * 32768 : sample * 32767) | 0, true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    var DEFAULT_AMBIENT_BLOB = createAmbientSynthWavBlob(14);
+    var DEFAULT_AMBIENT_URL = URL.createObjectURL(DEFAULT_AMBIENT_BLOB);
+
+    // Includes a longer lyric line to demonstrate V3.5 zoom scale(1.03) with zero right-edge clipping
+    var DEFAULT_DEMO_LRC =
+      '[00:00.00] DaeMusic — Ambient Session\n' +
+      '[00:03.20] Geser ke kiri atau klik ikon pesan di atas untuk membuka halaman lirik sinkron yang rapi tanpa terpotong di sisi kanan\n' +
+      '[00:07.20] Efek zoom baris aktif tetap aktif dan turun baris otomatis\n' +
+      '[00:10.50] Nikmati alunan musik tanpa batas';
+
+    var YT_DEMO_LRC =
+      '[00:00.00] Demo YouTube Track\n' +
+      '[00:03.50] Ketuk ikon layar YouTube di bar atas untuk menampilkan video di dalam kotak cover 1:1\n' +
+      '[00:08.00] ID video diambil lewat extractYouTubeVideoId() dari sourceUrl\n' +
+      '[00:11.00] Audio dijeda sementara agar suara tidak dobel';
+
+    // =========================================================================
+    // STATE (MULTI-PLAYLIST BY TRACK ID — NO AUDIO DUPLICATION)
+    // =========================================================================
+    var trackLibrary = [
+      {
+        id: 'initial-empty',
+        title: 'DaeMusic',
+        artist: 'Dae mw bobo',
+        titleEffect: 'static',
+        lrcText: DEFAULT_DEMO_LRC,
+        src: DEFAULT_AMBIENT_URL,
+        sourceUrl: null,
+        youtubeVideoId: null,
+        duration: 14,
+        coverType: 'image',
+        coverData: OFFLINE_DEFAULT_COVER
+      },
+      {
+        id: 'demo-yt-track',
+        title: 'Demo YouTube Track 🎬',
+        artist: 'YouTube Demo Channel',
+        titleEffect: 'static',
+        lrcText: YT_DEMO_LRC,
+        src: DEFAULT_AMBIENT_URL,
+        sourceUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        youtubeVideoId: null, // intentionally null like direct stream in real app
+        duration: 14,
+        coverType: 'image',
+        coverData: DEMO_YT_COVER
+      }
+    ];
+
+    var customPlaylists = [
+      { id: 'pl-chill', name: 'Chill Malam ✨', trackIds: ['initial-empty', 'demo-yt-track'] }
+    ];
+    var activePlaylistId = 'all'; // 'all' | playlist id
+
+    function getActiveTrackList() {
+      if (activePlaylistId === 'all') return trackLibrary;
+      var pl = customPlaylists.find(function(p) { return p.id === activePlaylistId; });
+      if (!pl) return trackLibrary;
+      return pl.trackIds
+        .map(function(id) { return trackLibrary.find(function(t) { return t.id === id; }); })
+        .filter(Boolean);
+    }
+
+    var currentTrackId = 'initial-empty';
+    function getCurrentTrack() {
+      return trackLibrary.find(function(t) { return t.id === currentTrackId; }) || trackLibrary[0];
+    }
+
+    var isPlaying = false;
+    var isStarred = false;
+    var playMode = 'sequential';
+    var currentTime = 0;
+    var duration = 14;
+    var volume = 75;
+    var bgBlurPx = 42;
+    var currentWidgetPage = 0;
+    var isYtVideoVisible = false;
+    var currentEditKey = 'title';
+    var selectedModalTitleFx = 'static';
+    var plNameModalMode = 'create';
+    var beatPulse = 0;
+
+    var bluetoothDevices = [
+      { id: 'bt-default', name: 'DaeMusic', type: 'Audio Perangkat Bawaan' },
+      { id: 'bt-airpods', name: 'AirPods Pro', type: 'Bluetooth Audio' },
+      { id: 'bt-jbl', name: 'JBL Flip 6', type: 'Bluetooth Speaker' }
+    ];
+    var selectedDeviceId = 'bt-default';
+
+    // =========================================================================
+    // AUDIO ELEMENT & BACKGROUND CANVAS
+    // =========================================================================
+    var audioEl = new Audio();
+    audioEl.preload = 'auto';
+    audioEl.volume = volume / 100;
+
+    var bgCanvasEl = document.getElementById('bg-canvas');
+    var bgCanvasCtx = bgCanvasEl.getContext('2d', { alpha: false });
+    var activeCoverImgObj = new Image();
+
+    function drawImageCoverToBg(imgSource) {
+      if (!bgCanvasCtx || !imgSource) return;
+      try {
+        bgCanvasCtx.drawImage(imgSource, 0, 0, bgCanvasEl.width, bgCanvasEl.height);
+      } catch (e) {}
+    }
+
+    function updateBgBlur(val) {
+      bgBlurPx = Number(val);
+      document.getElementById('blur-val-label').innerText = bgBlurPx + 'px';
+      bgCanvasEl.style.filter = 'blur(' + bgBlurPx + 'px) brightness(0.75)';
+      var bs = document.getElementById('blur-slider');
+      bs.value = bgBlurPx;
+      bs.style.setProperty('--progress', ((bgBlurPx / 80) * 100) + '%');
+      if (document.getElementById('export-video-sheet').classList.contains('active')) {
+        renderExportPreviewFrame();
+      }
+    }
+
+    function toggleBlurPopover(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('blur-popover').classList.toggle('active');
+    }
+
+    document.addEventListener('pointerdown', function(e) {
+      var pop = document.getElementById('blur-popover');
+      if (pop.classList.contains('active') && !pop.contains(e.target) && !e.target.closest('.top-right-bar')) {
+        pop.classList.remove('active');
+      }
+    });
+
+    // =========================================================================
+    // V3.5: YOUTUBE EXTRACTOR & TOGGLE VIDEO DI KOTAK COVER 1:1
+    // =========================================================================
+    function extractYouTubeVideoId(url) {
+      if (!url) return null;
+      var patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|music\.youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/i,
+        /[?&]v=([A-Za-z0-9_-]{11})/i
+      ];
+      for (var i = 0; i < patterns.length; i++) {
+        var m = String(url).match(patterns[i]);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function drawMockYouTubeFrame(tsSec) {
+      var c = document.getElementById('yt-mock-canvas');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var w = c.width, h = c.height;
+      var g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#1e1026');
+      g.addColorStop(0.5, '#0f2942');
+      g.addColorStop(1, '#070b14');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Animated audio-reactive rings inside mock YouTube video frame
+      for (var i = 0; i < 4; i++) {
+        var r = 38 + i * 24 + Math.sin(tsSec * 2.4 + i) * (isPlaying ? 8 : 2);
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.35 - i * 0.07) + ')';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      document.getElementById('yt-mock-time').innerText = formatColonTime(currentTime) + ' / ' + formatColonTime(duration);
+    }
+
+    function setYouTubeVideoOverlay(visible) {
+      isYtVideoVisible = Boolean(visible);
+      var btn = document.getElementById('btn-top-youtube');
+      var mount = document.getElementById('yt-cover-mount');
+      if (btn) btn.classList.toggle('active', isYtVideoVisible);
+      if (mount) mount.classList.toggle('yt-video-visible', isYtVideoVisible);
+    }
+
+    function toggleYouTubeVideoCover() {
+      document.getElementById('blur-popover').classList.remove('active');
+      var tr = getCurrentTrack();
+      var ytId = tr ? (tr.youtubeVideoId || extractYouTubeVideoId(tr.sourceUrl)) : null;
+
+      if (!ytId) {
+        showToast('Video hanya tersedia untuk lagu dari YouTube');
+        return;
+      }
+
+      if (!isYtVideoVisible) {
+        // Pause <audio> briefly so sound doesn't double, continue at exact currentTime
+        if (isPlaying && !audioEl.paused) {
+          audioEl.pause();
+        }
+        document.getElementById('yt-mock-id').innerText = 'ID: ' + ytId + ' · mulai ' + formatColonTime(currentTime);
+        setYouTubeVideoOverlay(true);
+        drawMockYouTubeFrame(performance.now() / 1000);
+        if (currentWidgetPage === 1) switchWidgetPage(0);
+        showToast('Video YouTube aktif (ID: ' + ytId + ')');
+      } else {
+        setYouTubeVideoOverlay(false);
+        if (isPlaying && audioEl.src) {
+          try { audioEl.currentTime = currentTime; } catch (e) {}
+          audioEl.play().catch(function() {});
+        }
+        showToast('Kembali ke cover album');
+      }
+    }
+
+    // =========================================================================
+    // TITLE FX ENGINE
+    // =========================================================================
+    var titleMarqueeOffset = 0;
+    var titleMarqueePhase = 'rest';
+    var titleMarqueeWaitUntil = 0;
+    var lastMarqueeTs = 0;
+
+    function applyTitleAnimationStyle(fxName, resetPos) {
+      var inner = document.getElementById('song-title-inner');
+      inner.classList.remove('fx-shimmer', 'fx-wave');
+      inner.style.transform = 'translate3d(0,0,0)';
+      if (resetPos) {
+        titleMarqueeOffset = 0;
+        titleMarqueePhase = 'rest';
+        titleMarqueeWaitUntil = performance.now() + 1400;
+      }
+      if (fxName === 'shimmer') inner.classList.add('fx-shimmer');
+      else if (fxName === 'wave') inner.classList.add('fx-wave');
+    }
+
+    function updateTitleAnimationFrame(timestamp) {
+      var tr = getCurrentTrack();
+      var mode = (tr && tr.titleEffect) ? tr.titleEffect : 'static';
+      var inner = document.getElementById('song-title-inner');
+      var viewport = document.getElementById('song-title');
+      if (!lastMarqueeTs) lastMarqueeTs = timestamp;
+      var dt = Math.min(0.05, (timestamp - lastMarqueeTs) / 1000);
+      lastMarqueeTs = timestamp;
+
+      if (mode === 'marquee') {
+        var viewW = viewport.clientWidth || 240;
+        var textW = inner.scrollWidth || 80;
+        if (titleMarqueePhase === 'rest') {
+          inner.style.transform = 'translate3d(0px,0,0)';
+          if (timestamp >= titleMarqueeWaitUntil) titleMarqueePhase = 'slideOut';
+        } else if (titleMarqueePhase === 'slideOut') {
+          titleMarqueeOffset -= 48 * dt;
+          inner.style.transform = 'translate3d(' + titleMarqueeOffset.toFixed(1) + 'px,0,0)';
+          if (titleMarqueeOffset <= -(textW + 16)) {
+            titleMarqueeOffset = viewW + 12;
+            titleMarqueePhase = 'reenter';
+          }
+        } else {
+          titleMarqueeOffset -= 48 * dt;
+          if (titleMarqueeOffset <= 0) {
+            titleMarqueeOffset = 0;
+            titleMarqueePhase = 'rest';
+            titleMarqueeWaitUntil = timestamp + 1500;
+          }
+          inner.style.transform = 'translate3d(' + titleMarqueeOffset.toFixed(1) + 'px,0,0)';
+        }
+      } else if (mode === 'pulse') {
+        var sc = isPlaying ? (1 + beatPulse * 0.08) : 1;
+        inner.style.transform = 'scale(' + sc.toFixed(3) + ')';
+      }
+    }
+
+    function selectTitleEffectChip(fx) {
+      selectedModalTitleFx = fx;
+      document.querySelectorAll('#title-fx-selector-box .fx-chip').forEach(function(ch) {
+        ch.classList.toggle('active', ch.getAttribute('data-fx') === fx);
+      });
+    }
+
+    // =========================================================================
+    // 2-PAGE SWIPE & LYRICS ENGINE (V3.5: scale(1.03) KEPT)
+    // =========================================================================
+    var parsedLyricsLines = [];
+    var activeLyricIdx = -1;
+    var tapSyncCursor = 0;
+
+    function toggleLyricsPage() {
+      switchWidgetPage(currentWidgetPage === 1 ? 0 : 1);
+    }
+
+    function switchWidgetPage(idx) {
+      currentWidgetPage = idx === 1 ? 1 : 0;
+      var track = document.getElementById('widget-swipe-track');
+      track.classList.remove('dragging');
+      track.style.transform = 'translate3d(' + (currentWidgetPage === 1 ? '-50%' : '0%') + ', 0, 0)';
+      document.getElementById('dot-page-0').classList.toggle('active', currentWidgetPage === 0);
+      document.getElementById('dot-page-1').classList.toggle('active', currentWidgetPage === 1);
+      document.getElementById('btn-top-lyrics').classList.toggle('active', currentWidgetPage === 1);
+      if (currentWidgetPage === 1) scrollActiveLyricIntoView(true);
+    }
+
+    (function setupSwipe() {
+      var vp = document.getElementById('widget-swipe-viewport');
+      var tr = document.getElementById('widget-swipe-track');
+      var sx = 0, sy = 0, dx = 0, swiping = false, lock = null;
+      vp.addEventListener('touchstart', function(e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target && e.target.tagName === 'INPUT') return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; swiping = true; lock = null;
+      }, { passive: true });
+      vp.addEventListener('touchmove', function(e) {
+        if (!swiping || !e.touches || e.touches.length !== 1) return;
+        var mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+        if (!lock && (Math.abs(mx) > 10 || Math.abs(my) > 10)) lock = Math.abs(mx) > Math.abs(my) * 1.15 ? 'h' : 'v';
+        if (lock !== 'h') return;
+        dx = mx;
+        tr.classList.add('dragging');
+        var base = currentWidgetPage === 1 ? -vp.clientWidth : 0;
+        var clamped = Math.max(-vp.clientWidth, Math.min(0, base + dx));
+        tr.style.transform = 'translate3d(' + clamped + 'px, 0, 0)';
+      }, { passive: true });
+      vp.addEventListener('touchend', function() {
+        if (!swiping) return;
+        swiping = false;
+        tr.classList.remove('dragging');
+        if (lock === 'h') {
+          if (dx < -42 && currentWidgetPage === 0) switchWidgetPage(1);
+          else if (dx > 42 && currentWidgetPage === 1) switchWidgetPage(0);
+          else switchWidgetPage(currentWidgetPage);
+        }
+        lock = null;
+      }, { passive: true });
+    })();
+
+    function parseLrcContent(rawText, dur) {
+      var text = (rawText || '').trim();
+      if (!text) return [];
+      var lines = text.split(/\r?\n/);
+      var timed = [], untimed = [];
+      var rx = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        var ms = [], m;
+        rx.lastIndex = 0;
+        while ((m = rx.exec(line)) !== null) {
+          var frac = (m[3] || '0').length === 3 ? parseInt(m[3], 10) / 1000 : parseInt(m[3] || '0', 10) / 100;
+          ms.push((parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0) + frac);
+        }
+        var clean = line.replace(rx, '').trim();
+        if (!clean) continue;
+        if (ms.length) ms.forEach(function(t) { timed.push({ time: t, text: clean }); });
+        else untimed.push(clean);
+      }
+      if (timed.length) return timed.sort(function(a, b) { return a.time - b.time; });
+      var step = Math.max(8, dur || 14) / Math.max(1, untimed.length);
+      return untimed.map(function(txt, i) { return { time: i * step, text: txt }; });
+    }
+
+    function renderLyricsDisplay(tr) {
+      var c = document.getElementById('lyrics-scroll-container');
+      parsedLyricsLines = parseLrcContent(tr ? tr.lrcText : '', tr ? tr.duration : duration);
+      activeLyricIdx = -1;
+      c.innerHTML = '';
+      parsedLyricsLines.forEach(function(item, idx) {
+        var d = document.createElement('div');
+        d.className = 'lyric-line';
+        d.setAttribute('data-idx', idx);
+        d.innerText = item.text;
+        d.onclick = function() {
+          currentTime = Math.min(duration, Math.max(0, item.time));
+          if (audioEl.src && !isYtVideoVisible) {
+            try { audioEl.currentTime = currentTime; } catch (e) {}
+          }
+          renderProgress();
+          syncActiveLyricHighlight(true);
+        };
+        c.appendChild(d);
+      });
+      syncActiveLyricHighlight(true);
+    }
+
+    function scrollActiveLyricIntoView(instant) {
+      var c = document.getElementById('lyrics-scroll-container');
+      if (!c || activeLyricIdx < 0) return;
+      var el = c.querySelector('.lyric-line[data-idx="' + activeLyricIdx + '"]');
+      if (!el) return;
+      c.scrollTo({ top: Math.max(0, el.offsetTop - c.clientHeight * 0.32), behavior: instant ? 'auto' : 'smooth' });
+    }
+
+    function syncActiveLyricHighlight(force) {
+      if (!parsedLyricsLines.length) return;
+      var idx = 0;
+      for (var i = 0; i < parsedLyricsLines.length; i++) {
+        if (currentTime + 0.15 >= parsedLyricsLines[i].time) idx = i;
+        else break;
+      }
+      if (idx !== activeLyricIdx || force) {
+        activeLyricIdx = idx;
+        var nodes = document.querySelectorAll('#lyrics-scroll-container .lyric-line');
+        nodes.forEach(function(n, i) {
+          n.classList.toggle('active', i === activeLyricIdx);
+          n.classList.toggle('past', i < activeLyricIdx);
+        });
+        if (currentWidgetPage === 1) scrollActiveLyricIntoView(false);
+      }
+    }
+
+    function openLyricsModal() {
+      var tr = getCurrentTrack();
+      document.getElementById('lyrics-editor-textarea').value = tr ? (tr.lrcText || '') : '';
+      document.getElementById('tapsync-live-box').classList.remove('active');
+      document.getElementById('lyrics-modal').classList.add('active');
+    }
+
+    function startTapSync() {
+      tapSyncCursor = 0;
+      document.getElementById('tapsync-live-box').classList.add('active');
+      updateTapSyncPreview();
+      if (!isPlaying) togglePlay();
+    }
+
+    function updateTapSyncPreview() {
+      var lines = document.getElementById('lyrics-editor-textarea').value.split(/\r?\n/);
+      var prev = document.getElementById('tapsync-next-preview');
+      prev.innerText = tapSyncCursor < lines.length
+        ? (lines[tapSyncCursor].replace(/^\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*/, '').trim() || '(Baris kosong)')
+        : 'Selesai!';
+    }
+
+    function tapSyncNextLine() {
+      var ta = document.getElementById('lyrics-editor-textarea');
+      var lines = ta.value.split(/\r?\n/);
+      if (tapSyncCursor >= lines.length) tapSyncCursor = 0;
+      var m = Math.floor(currentTime / 60).toString().padStart(2, '0');
+      var s = Math.floor(currentTime % 60).toString().padStart(2, '0');
+      var cs = Math.floor((currentTime % 1) * 100).toString().padStart(2, '0');
+      lines[tapSyncCursor] = '[' + m + ':' + s + '.' + cs + '] ' + lines[tapSyncCursor].replace(/^\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*/, '');
+      ta.value = lines.join('\n');
+      tapSyncCursor++;
+      updateTapSyncPreview();
+    }
+
+    function saveEditedLyrics() {
+      var tr = getCurrentTrack();
+      if (!tr) return;
+      tr.lrcText = document.getElementById('lyrics-editor-textarea').value.trim();
+      renderLyricsDisplay(tr);
+      closeModalById('lyrics-modal');
+      showToast('Lirik sinkron berhasil disimpan!');
+    }
+
+    // =========================================================================
+    // PLAYBACK & EQUALIZER
+    // =========================================================================
+    function updatePlayButtonsUI(playing) {
+      document.getElementById('play-icon').style.display = playing ? 'none' : 'block';
+      document.getElementById('pause-icon').style.display = playing ? 'block' : 'none';
+      document.getElementById('lyrics-play-icon').style.display = playing ? 'none' : 'block';
+      document.getElementById('lyrics-pause-icon').style.display = playing ? 'block' : 'none';
+    }
+
+    function updatePlayModeUI() {
+      var btn = document.getElementById('playmode-btn');
+      var rep = document.getElementById('mode-icon-repeat');
+      var shuf = document.getElementById('mode-icon-shuffle');
+      if (playMode === 'sequential') {
+        btn.classList.remove('active', 'repeat-one');
+        rep.style.display = 'block'; shuf.style.display = 'none';
+      } else if (playMode === 'repeat-one') {
+        btn.classList.add('active', 'repeat-one');
+        rep.style.display = 'block'; shuf.style.display = 'none';
+      } else {
+        btn.classList.add('active'); btn.classList.remove('repeat-one');
+        rep.style.display = 'none'; shuf.style.display = 'block';
+      }
+    }
+
+    function cyclePlayMode() {
+      if (playMode === 'sequential') { playMode = 'repeat-one'; showToast('Mode: Ulangi 1 Lagu'); }
+      else if (playMode === 'repeat-one') { playMode = 'shuffle'; showToast('Mode: Putar Acak'); }
+      else { playMode = 'sequential'; showToast('Mode: Berurutan'); }
+      updatePlayModeUI();
+    }
+
+    function toggleStar() {
+      isStarred = !isStarred;
+      document.getElementById('star-btn').classList.toggle('active', isStarred);
+    }
+
+    function loadTrackById(trackId) {
+      var tr = trackLibrary.find(function(t) { return t.id === trackId; });
+      if (!tr) return;
+      currentTrackId = tr.id;
+      setYouTubeVideoOverlay(false);
+
+      setElementTextWithAppleEmojis(document.getElementById('song-title-inner'), tr.title);
+      setElementTextWithAppleEmojis(document.getElementById('artist-name'), tr.artist);
+      applyTitleAnimationStyle(tr.titleEffect || 'static', true);
+
+      var coverImg = document.getElementById('album-cover-img');
+      coverImg.onload = function() {
+        activeCoverImgObj = coverImg;
+        drawImageCoverToBg(coverImg);
+      };
+      coverImg.src = tr.coverData || OFFLINE_DEFAULT_COVER;
+      renderLyricsDisplay(tr);
+
+      currentTime = 0;
+      duration = tr.duration || 14;
+      audioEl.pause();
+      if (tr.src) {
+        audioEl.src = tr.src;
+        audioEl.load();
+        if (isPlaying) audioEl.play().catch(function() {});
+      }
+      renderProgress();
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      updatePlayButtonsUI(isPlaying);
+      if (isPlaying) {
+        if (!isYtVideoVisible && audioEl.src) {
+          try { audioEl.currentTime = currentTime; } catch (e) {}
+          audioEl.play().catch(function() {});
+        }
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    function prevTrack() {
+      if (currentTime > 3) {
+        currentTime = 0;
+        if (audioEl.src) { try { audioEl.currentTime = 0; } catch (e) {} }
+        renderProgress();
+        return;
+      }
+      var list = getActiveTrackList();
+      if (!list.length) return;
+      var i = list.findIndex(function(t) { return t.id === currentTrackId; });
+      var prev = list[(i - 1 + list.length) % list.length];
+      loadTrackById(prev.id);
+    }
+
+    function nextTrack() {
+      var list = getActiveTrackList();
+      if (!list.length) return;
+      if (playMode === 'shuffle' && list.length > 1) {
+        var r;
+        do { r = list[Math.floor(Math.random() * list.length)]; } while (r.id === currentTrackId);
+        loadTrackById(r.id);
+        return;
+      }
+      var i = list.findIndex(function(t) { return t.id === currentTrackId; });
+      loadTrackById(list[(i + 1) % list.length].id);
+    }
+
+    function onSeek(val) {
+      currentTime = (Number(val) / 10000) * duration;
+      if (audioEl.src && !isYtVideoVisible) {
+        try { audioEl.currentTime = currentTime; } catch (e) {}
+      }
+      renderProgress();
+      syncActiveLyricHighlight(true);
+    }
+
+    function onVolumeChange(val) {
+      volume = Number(val);
+      audioEl.volume = volume / 100;
+      var vb = document.getElementById('volume-bar');
+      vb.value = volume;
+      vb.style.setProperty('--progress', volume + '%');
+    }
+
+    function renderProgress() {
+      var pb = document.getElementById('progress-bar');
+      var sd = Math.max(0.1, duration || 14);
+      var ratio = Math.min(1, Math.max(0, currentTime / sd));
+      pb.value = Math.round(ratio * 10000);
+      pb.style.setProperty('--progress', (ratio * 100).toFixed(2) + '%');
+      document.getElementById('current-time').innerText = formatColonTime(currentTime);
+      document.getElementById('remaining-time').innerText = '-' + formatColonTime(Math.ceil(sd - currentTime));
+    }
+
+    var eqSmoothHeights = [4, 4, 4, 4, 4, 4];
+    var lastLoopTs = 0;
+    function animLoop(ts) {
+      var dt = lastLoopTs ? Math.min(0.05, (ts - lastLoopTs) / 1000) : 0.016;
+      lastLoopTs = ts;
+      updateTitleAnimationFrame(ts);
+
+      var bars = document.querySelectorAll('#equalizer .eq-bar');
+      if (isPlaying) {
+        var nowSec = ts / 1000;
+        var beatWave = Math.pow(Math.abs(Math.sin(nowSec * 3.8)), 1.6);
+        beatPulse = beatWave * 0.7;
+        var weights = [0.85, 1.0, 0.72, 0.92, 0.65, 0.52];
+        for (var i = 0; i < 6; i++) {
+          var osc = 0.5 + 0.5 * Math.sin(nowSec * (5.2 + i * 1.3) + i);
+          var tH = 4 + (beatWave * weights[i] * 0.75 + osc * 0.35) * 13;
+          eqSmoothHeights[i] += (tH - eqSmoothHeights[i]) * 0.32;
+          if (bars[i]) bars[i].style.height = eqSmoothHeights[i].toFixed(1) + 'px';
+        }
+
+        if (!isYtVideoVisible && audioEl.src && !audioEl.paused) {
+          currentTime = audioEl.currentTime;
+        } else {
+          currentTime += dt;
+        }
+        if (currentTime >= duration) {
+          if (playMode === 'repeat-one') {
+            currentTime = 0;
+            if (audioEl.src) { try { audioEl.currentTime = 0; } catch (e) {} }
+          } else {
+            nextTrack();
+          }
+        }
+        renderProgress();
+        syncActiveLyricHighlight(false);
+        if (isYtVideoVisible) drawMockYouTubeFrame(nowSec);
+      } else {
+        beatPulse *= 0.85;
+        for (var j = 0; j < 6; j++) {
+          eqSmoothHeights[j] += (4 - eqSmoothHeights[j]) * 0.2;
+          if (bars[j]) bars[j].style.height = eqSmoothHeights[j].toFixed(1) + 'px';
+        }
+      }
+      requestAnimationFrame(animLoop);
+    }
+    requestAnimationFrame(animLoop);
+
+    // =========================================================================
+    // COVER, META, IMPORT & BLUETOOTH
+    // =========================================================================
+    function openCoverModal() {
+      document.getElementById('blur-popover').classList.remove('active');
+      document.getElementById('cover-modal').classList.add('active');
+    }
+
+    function openMockCropModal() {
+      var tr = getCurrentTrack();
+      document.getElementById('crop-preview-img').src = (tr && tr.coverData) ? tr.coverData : OFFLINE_DEFAULT_COVER;
+      document.getElementById('crop-modal').classList.add('active');
+    }
+
+    function handleLocalCoverPick(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      var tr = getCurrentTrack();
+      if (tr) {
+        tr.coverData = url;
+        loadTrackById(tr.id);
+        showToast('Cover foto diperbarui!');
+      }
+      e.target.value = '';
+    }
+
+    function applyCropPreview() {
+      closeModalById('crop-modal');
+      showToast('Cover 1:1 diterapkan (mode preview)');
+    }
+
+    function openMetaModal(key) {
+      currentEditKey = key;
+      var tr = getCurrentTrack();
+      var fxBox = document.getElementById('title-fx-selector-box');
+      if (key === 'title') {
+        document.getElementById('meta-dialog-title').innerText = 'Ubah Judul & Efek Bergerak';
+        document.getElementById('meta-input').value = tr ? tr.title : '';
+        fxBox.style.display = 'flex';
+        selectTitleEffectChip((tr && tr.titleEffect) ? tr.titleEffect : 'static');
+      } else {
+        document.getElementById('meta-dialog-title').innerText = 'Ubah Nama Artis';
+        document.getElementById('meta-input').value = tr ? tr.artist : '';
+        fxBox.style.display = 'none';
+      }
+      document.getElementById('meta-modal').classList.add('active');
+    }
+
+    function saveMetadata() {
+      var tr = getCurrentTrack();
+      var val = document.getElementById('meta-input').value.trim();
+      if (!tr || !val) { showToast('Teks tidak boleh kosong'); return; }
+      if (currentEditKey === 'title') {
+        tr.title = val;
+        tr.titleEffect = selectedModalTitleFx;
+        setElementTextWithAppleEmojis(document.getElementById('song-title-inner'), val);
+        applyTitleAnimationStyle(tr.titleEffect, true);
+      } else {
+        tr.artist = val;
+        setElementTextWithAppleEmojis(document.getElementById('artist-name'), val);
+      }
+      closeModalById('meta-modal');
+      showToast('Perubahan disimpan!');
+    }
+
+    function triggerMediaImport() {
+      document.getElementById('blur-popover').classList.remove('active');
+      document.getElementById('import-choice-modal').classList.add('active');
+    }
+
+    function handleLocalAudioPick(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var id = 'loc-' + Date.now();
+      var url = URL.createObjectURL(file);
+      var nt = {
+        id: id,
+        title: file.name.replace(/\.[^/.]+$/, ''),
+        artist: 'Lagu HP',
+        titleEffect: 'static',
+        lrcText: DEFAULT_DEMO_LRC,
+        src: url,
+        sourceUrl: null,
+        youtubeVideoId: null,
+        duration: 180,
+        coverType: 'image',
+        coverData: OFFLINE_DEFAULT_COVER
+      };
+      trackLibrary.push(nt);
+      activePlaylistId = 'all';
+      loadTrackById(id);
+      showToast('Lagu lokal dimuat ke daftar!');
+      e.target.value = '';
+    }
+
+    function submitMockYouTubeImport() {
+      var raw = document.getElementById('media-link-input').value.trim();
+      var id = extractYouTubeVideoId(raw);
+      if (!id) { showToast('Masukkan link YouTube yang valid!'); return; }
+      var tid = 'yt-' + Date.now();
+      trackLibrary.push({
+        id: tid,
+        title: 'YouTube Track (' + id + ')',
+        artist: 'YouTube Music',
+        titleEffect: 'static',
+        lrcText: YT_DEMO_LRC,
+        src: DEFAULT_AMBIENT_URL,
+        sourceUrl: 'https://www.youtube.com/watch?v=' + id,
+        youtubeVideoId: null,
+        duration: 14,
+        coverType: 'image',
+        coverData: DEMO_YT_COVER
+      });
+      closeModalById('link-import-modal');
+      loadTrackById(tid);
+      showToast('Lagu YouTube ditambahkan!');
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    }
+
+    function handleMockAuth() {
+      var email = document.getElementById('auth-email').value.trim() || 'dae@music.id';
+      document.getElementById('user-display-email').innerText = email;
+      closeModalById('auth-modal');
+      showToast('Masuk sebagai ' + email);
+    }
+
+    function openBluetoothSheet() {
+      var c = document.getElementById('bluetooth-devices-list');
+      c.innerHTML = '';
+      bluetoothDevices.forEach(function(d) {
+        var act = d.id === selectedDeviceId;
+        var row = document.createElement('div');
+        row.className = 'device-row ' + (act ? 'active' : '');
+        row.onclick = function() {
+          selectedDeviceId = d.id;
+          document.getElementById('active-device-name').innerText = d.name;
+          closeModalById('bt-sheet');
+          showToast('Terhubung ke ' + d.name);
+        };
+        row.innerHTML =
+          '<div class="device-left"><div><div class="device-title">' + d.name + '</div><div class="device-desc">' + d.type + '</div></div></div>' +
+          (act ? '<span style="color:#0a84ff;font-weight:700;">✓</span>' : '');
+        c.appendChild(row);
+      });
+      document.getElementById('bt-sheet').classList.add('active');
+    }
+
+    // =========================================================================
+    // AUDIO WAVEFORM TRIMMER (#trim-sheet)
+    // =========================================================================
+    var trimStartPct = 0, trimEndPct = 100, isTrimPreviewing = false, trimTimer = null;
+
+    function buildWaveformBarsInto(containerId) {
+      var c = document.getElementById(containerId);
+      if (!c) return;
+      c.innerHTML = '';
+      var pattern = [28, 45, 72, 90, 60, 35, 80, 95, 50, 40, 85, 70, 30, 65, 92, 55, 42, 78, 88, 48, 34, 74, 96, 62, 38, 82, 68, 44, 76, 52, 86, 40, 64, 90, 58, 36];
+      pattern.forEach(function(h) {
+        var b = document.createElement('div');
+        b.className = 'wf-bar in-range';
+        b.style.height = h + '%';
+        c.appendChild(b);
+      });
+    }
+
+    function openTrimSheet() {
+      document.getElementById('blur-popover').classList.remove('active');
+      var tr = getCurrentTrack();
+      document.getElementById('trim-song-label').innerText = 'Memotong: ' + (tr ? tr.title : 'DaeMusic');
+      trimStartPct = 0; trimEndPct = 100;
+      buildWaveformBarsInto('waveform-bars');
+      updateTrimUI();
+      document.getElementById('trim-sheet').classList.add('active');
+    }
+
+    function closeTrimSheet(e) {
+      var s = document.getElementById('trim-sheet');
+      if (s && (!e || e.target === s)) {
+        stopTrimPreview();
+        s.classList.remove('active');
+      }
+    }
+
+    function updateTrimUI() {
+      document.getElementById('trim-selection-box').style.left = trimStartPct + '%';
+      document.getElementById('trim-selection-box').style.width = Math.max(5, trimEndPct - trimStartPct) + '%';
+      var sSec = (trimStartPct / 100) * duration;
+      var eSec = (trimEndPct / 100) * duration;
+      document.getElementById('trim-range-readout').innerText =
+        formatColonTime(sSec) + ' - ' + formatColonTime(eSec) + ' (' + Math.max(1, Math.round(eSec - sSec)) + ' dtk)';
+      document.getElementById('trim-playhead').style.left = trimStartPct + '%';
+      var bars = document.querySelectorAll('#waveform-bars .wf-bar');
+      bars.forEach(function(b, i) {
+        var p = (i / bars.length) * 100;
+        b.classList.toggle('in-range', p >= trimStartPct && p <= trimEndPct);
+        b.classList.remove('played');
+      });
+    }
+
+    function stopTrimPreview() {
+      isTrimPreviewing = false;
+      if (trimTimer) clearInterval(trimTimer);
+      document.getElementById('trim-play-svg').style.display = 'block';
+      document.getElementById('trim-pause-svg').style.display = 'none';
+      document.getElementById('trim-green-fill').style.width = '0%';
+    }
+
+    function toggleTrimPreview() {
+      if (isTrimPreviewing) { stopTrimPreview(); return; }
+      isTrimPreviewing = true;
+      document.getElementById('trim-play-svg').style.display = 'none';
+      document.getElementById('trim-pause-svg').style.display = 'block';
+      var sim = (trimStartPct / 100) * duration;
+      var end = (trimEndPct / 100) * duration;
+      trimTimer = setInterval(function() {
+        sim += 0.06;
+        if (sim >= end) { stopTrimPreview(); return; }
+        var pct = (sim / Math.max(0.1, duration)) * 100;
+        document.getElementById('trim-playhead').style.left = pct + '%';
+        document.getElementById('trim-green-fill').style.width = (((pct - trimStartPct) / Math.max(1, trimEndPct - trimStartPct)) * 100) + '%';
+      }, 60);
+    }
+
+    function applyAudioTrim() {
+      stopTrimPreview();
+      closeTrimSheet();
+      showToast('Potongan audio diterapkan (mode preview)');
+    }
+
+    (function setupTrimDrag() {
+      var drag = null;
+      var ed = document.getElementById('waveform-editor');
+      document.getElementById('handle-left').addEventListener('pointerdown', function(e) { e.stopPropagation(); drag = 'l'; stopTrimPreview(); });
+      document.getElementById('handle-right').addEventListener('pointerdown', function(e) { e.stopPropagation(); drag = 'r'; stopTrimPreview(); });
+      window.addEventListener('pointermove', function(e) {
+        if (!drag) return;
+        var rect = ed.getBoundingClientRect();
+        var pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        if (drag === 'l') trimStartPct = Math.min(pct, trimEndPct - 5);
+        else trimEndPct = Math.max(pct, trimStartPct + 5);
+        updateTrimUI();
+      });
+      window.addEventListener('pointerup', function() { drag = null; });
+    })();
+
+    // =========================================================================
+    // V3.5: MULTI-PLAYLIST KUSTOM (#playlist-sheet)
+    // =========================================================================
+    function openPlaylistSheet() {
+      document.getElementById('blur-popover').classList.remove('active');
+      renderPlaylistUI();
+      document.getElementById('playlist-sheet').classList.add('active');
+    }
+
+    function renderPlaylistUI() {
+      var tabs = document.getElementById('playlist-tabs-row');
+      tabs.innerHTML = '';
+
+      var allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'pl-tab-pill' + (activePlaylistId === 'all' ? ' active' : '');
+      allBtn.innerText = 'Semua Lagu (' + trackLibrary.length + ')';
+      allBtn.onclick = function() { activePlaylistId = 'all'; renderPlaylistUI(); };
+      tabs.appendChild(allBtn);
+
+      customPlaylists.forEach(function(pl) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pl-tab-pill' + (activePlaylistId === pl.id ? ' active' : '');
+        b.innerHTML = renderTextWithAppleEmojis(pl.name) + ' (' + pl.trackIds.length + ')';
+        b.onclick = function() { activePlaylistId = pl.id; renderPlaylistUI(); };
+        tabs.appendChild(b);
+      });
+
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'pl-tab-pill add-btn';
+      addBtn.innerText = '+ Baru';
+      addBtn.onclick = openCreatePlaylistModal;
+      tabs.appendChild(addBtn);
+
+      document.getElementById('pl-manage-bar').classList.toggle('active', activePlaylistId !== 'all');
+
+      var listEl = document.getElementById('playlist-container');
+      listEl.innerHTML = '';
+      var tracks = getActiveTrackList();
+      if (!tracks.length) {
+        listEl.innerHTML = '<div style="text-align:center;color:#8e8e93;font-size:12.5px;padding:18px 8px;">Playlist masih kosong. Ketuk "+ Atur Lagu" untuk memilih lagu.</div>';
+        return;
+      }
+
+      tracks.forEach(function(t) {
+        var isCur = t.id === currentTrackId;
+        var hasYt = Boolean(t.youtubeVideoId || extractYouTubeVideoId(t.sourceUrl));
+        var row = document.createElement('div');
+        row.className = 'device-row' + (isCur ? ' active' : '');
+        row.onclick = function() {
+          loadTrackById(t.id);
+          closeModalById('playlist-sheet');
+        };
+        row.innerHTML =
+          '<div class="device-left">' +
+            '<svg width="20" height="20" fill="' + (isCur ? '#0a84ff' : '#8e8e93') + '" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>' +
+            '<div style="min-width:0;">' +
+              '<div class="device-title">' + renderTextWithAppleEmojis(t.title) + (hasYt ? '<span class="yt-pill-tag">YT</span>' : '') + '</div>' +
+              '<div class="device-desc">' + renderTextWithAppleEmojis(t.artist) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="track-delete-btn" title="Hapus" onclick="removeTrackFromCurrentView(event, \'' + t.id + '\')">' +
+            '<svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">' +
+              '<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>' +
+            '</svg>' +
+          '</button>';
+        listEl.appendChild(row);
+      });
+    }
+
+    function removeTrackFromCurrentView(e, trackId) {
+      e.stopPropagation();
+      if (activePlaylistId !== 'all') {
+        var pl = customPlaylists.find(function(p) { return p.id === activePlaylistId; });
+        if (pl) {
+          pl.trackIds = pl.trackIds.filter(function(id) { return id !== trackId; });
+          renderPlaylistUI();
+          showToast('Dikeluarkan dari playlist (file asli tetap aman)');
+        }
+        return;
+      }
+      if (trackLibrary.length <= 1) {
+        showToast('Minimal 1 lagu harus tersisa di preview');
+        return;
+      }
+      trackLibrary = trackLibrary.filter(function(t) { return t.id !== trackId; });
+      customPlaylists.forEach(function(pl) {
+        pl.trackIds = pl.trackIds.filter(function(id) { return id !== trackId; });
+      });
+      if (currentTrackId === trackId) loadTrackById(trackLibrary[0].id);
+      renderPlaylistUI();
+      showToast('Lagu dihapus dari DaeMusic');
+    }
+
+    function openCreatePlaylistModal() {
+      plNameModalMode = 'create';
+      document.getElementById('pl-name-modal-title').innerText = 'Playlist Baru';
+      document.getElementById('pl-name-input').value = '';
+      document.getElementById('pl-name-modal').classList.add('active');
+    }
+
+    function openRenamePlaylistModal() {
+      var pl = customPlaylists.find(function(p) { return p.id === activePlaylistId; });
+      if (!pl) return;
+      plNameModalMode = 'rename';
+      document.getElementById('pl-name-modal-title').innerText = 'Ganti Nama Playlist';
+      document.getElementById('pl-name-input').value = pl.name;
+      document.getElementById('pl-name-modal').classList.add('active');
+    }
+
+    function savePlaylistName() {
+      var val = document.getElementById('pl-name-input').value.trim();
+      if (!val) { showToast('Nama playlist tidak boleh kosong'); return; }
+      if (plNameModalMode === 'create') {
+        var np = { id: 'pl-' + Date.now(), name: val, trackIds: [] };
+        customPlaylists.push(np);
+        activePlaylistId = np.id;
+        showToast('Playlist "' + val + '" dibuat!');
+      } else {
+        var pl = customPlaylists.find(function(p) { return p.id === activePlaylistId; });
+        if (pl) pl.name = val;
+        showToast('Nama playlist diperbarui!');
+      }
+      closeModalById('pl-name-modal');
+      renderPlaylistUI();
+    }
+
+    function deleteActivePlaylist() {
+      if (activePlaylistId === 'all') return;
+      customPlaylists = customPlaylists.filter(function(p) { return p.id !== activePlaylistId; });
+      activePlaylistId = 'all';
+      renderPlaylistUI();
+      showToast('Playlist dihapus (semua lagu tetap aman)');
+    }
+
+    var tempAssignIds = [];
+    function openAssignTracksModal() {
+      var pl = customPlaylists.find(function(p) { return p.id === activePlaylistId; });
+      if (!pl) return;
+      tempAssignIds = pl.trackIds.slice();
+      document.getElementById('pl-assign-sub').innerHTML = 'Playlist: ' + renderTextWithAppleEmojis(pl.name);
+      renderAssignList();
+      document.getElementById('pl-assign-modal').classList.add('active');
+    }
+
+    function renderAssignList() {
+      var box = document.getElementById('pl-assign-list');
+      box.innerHTML = '';
+      trackLibrary.forEach(function(t) {
+        var checked = tempAssignIds.indexOf(t.id) !== -1;
+        var row = document.createElement('div');
+        row.className = 'pl-check-row' + (checked ? ' checked' : '');
+        row.onclick = function() {
+          if (checked) tempAssignIds = tempAssignIds.filter(function(id) { return id !== t.id; });
+          else tempAssignIds.push(t.id);
+          renderAssignList();
+        };
+        row.innerHTML =
+          '<div class="device-left"><div><div class="device-title">' + renderTextWithAppleEmojis(t.title) + '</div><div class="device-desc">' + renderTextWithAppleEmojis(t.artist) + '</div></div></div>' +
+          '<div class="ios-checkbox' + (checked ? ' checked' : '') + '">' + (checked ? '<svg width="13" height="13" fill="none" stroke="#fff" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>' : '') + '</div>';
+        box.appendChild(row);
+      });
+    }
+
+    function saveAssignedTracks() {
+      var pl = customPlaylists.find(function(p) { return p.id === activePlaylistId; });
+      if (!pl) return;
+      pl.trackIds = tempAssignIds.slice();
+      closeModalById('pl-assign-modal');
+      renderPlaylistUI();
+      showToast('Isi playlist disimpan (' + pl.trackIds.length + ' lagu)');
+    }
+
+    // =========================================================================
+    // V3.5: EKSPOR VIDEO 9:16 (OPSI A — PRATINJAU CANVAS + PRESET + RENDER 0-100%)
+    // =========================================================================
+    var exportStartPct = 0;
+    var exportEndPct = 100;
+    var exportPreset = '720p30';
+    var isExportPreviewPlaying = false;
+    var exportPreviewTimer = null;
+    var exportRenderTimer = null;
+    var exportCurrentPreviewSec = 0;
+
+    function openExportVideoSheet() {
+      var tr = getCurrentTrack();
+      var isYt = Boolean(tr && (tr.youtubeVideoId || extractYouTubeVideoId(tr.sourceUrl)));
+      document.getElementById('export-yt-warn').classList.toggle('active', isYt);
+      document.getElementById('export-progress-box').classList.remove('active');
+      document.getElementById('btn-start-export').disabled = false;
+      document.getElementById('btn-start-export').style.opacity = '1';
+
+      exportStartPct = 0;
+      exportEndPct = 100;
+      exportCurrentPreviewSec = currentTime || 0;
+      buildWaveformBarsInto('export-waveform-bars');
+      updateExportRangeUI();
+      renderExportPreviewFrame();
+      document.getElementById('export-video-sheet').classList.add('active');
+    }
+
+    function closeExportVideoSheet(e) {
+      var s = document.getElementById('export-video-sheet');
+      if (s && (!e || e.target === s)) {
+        stopExportPreviewPlay();
+        cancelExportRender(true);
+        s.classList.remove('active');
+      }
+    }
+
+    function selectExportPreset(key) {
+      exportPreset = key;
+      document.querySelectorAll('#export-preset-grid .fx-chip').forEach(function(ch) {
+        ch.classList.toggle('active', ch.getAttribute('data-preset') === key);
+      });
+      showToast('Preset dipilih: ' + key.replace('p', 'p '));
+    }
+
+    function updateExportRangeUI() {
+      document.getElementById('export-selection-box').style.left = exportStartPct + '%';
+      document.getElementById('export-selection-box').style.width = Math.max(5, exportEndPct - exportStartPct) + '%';
+      var sSec = (exportStartPct / 100) * duration;
+      var eSec = (exportEndPct / 100) * duration;
+      document.getElementById('export-range-readout').innerText =
+        formatColonTime(sSec) + ' - ' + formatColonTime(eSec) + ' (' + Math.max(1, Math.round(eSec - sSec)) + ' dtk)';
+      document.getElementById('export-playhead').style.left = ((exportCurrentPreviewSec / Math.max(0.1, duration)) * 100) + '%';
+      var bars = document.querySelectorAll('#export-waveform-bars .wf-bar');
+      bars.forEach(function(b, i) {
+        var p = (i / bars.length) * 100;
+        b.classList.toggle('in-range', p >= exportStartPct && p <= exportEndPct);
+        b.classList.remove('played');
+      });
+    }
+
+    function stopExportPreviewPlay() {
+      isExportPreviewPlaying = false;
+      if (exportPreviewTimer) clearInterval(exportPreviewTimer);
+      document.getElementById('export-play-svg').style.display = 'block';
+      document.getElementById('export-pause-svg').style.display = 'none';
+      document.getElementById('export-green-fill').style.width = '0%';
+    }
+
+    function toggleExportPreviewPlay() {
+      if (isExportPreviewPlaying) { stopExportPreviewPlay(); return; }
+      isExportPreviewPlaying = true;
+      document.getElementById('export-play-svg').style.display = 'none';
+      document.getElementById('export-pause-svg').style.display = 'block';
+      exportCurrentPreviewSec = (exportStartPct / 100) * duration;
+      var end = (exportEndPct / 100) * duration;
+      exportPreviewTimer = setInterval(function() {
+        exportCurrentPreviewSec += 0.08;
+        if (exportCurrentPreviewSec >= end) { stopExportPreviewPlay(); return; }
+        var pct = (exportCurrentPreviewSec / Math.max(0.1, duration)) * 100;
+        document.getElementById('export-playhead').style.left = pct + '%';
+        document.getElementById('export-green-fill').style.width = (((pct - exportStartPct) / Math.max(1, exportEndPct - exportStartPct)) * 100) + '%';
+        renderExportPreviewFrame();
+      }, 80);
+    }
+
+    (function setupExportTrimDrag() {
+      var drag = null;
+      var ed = document.getElementById('export-waveform-editor');
+      document.getElementById('export-handle-left').addEventListener('pointerdown', function(e) { e.stopPropagation(); drag = 'l'; stopExportPreviewPlay(); });
+      document.getElementById('export-handle-right').addEventListener('pointerdown', function(e) { e.stopPropagation(); drag = 'r'; stopExportPreviewPlay(); });
+      window.addEventListener('pointermove', function(e) {
+        if (!drag) return;
+        var rect = ed.getBoundingClientRect();
+        var pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        if (drag === 'l') {
+          exportStartPct = Math.min(pct, exportEndPct - 5);
+          exportCurrentPreviewSec = (exportStartPct / 100) * duration;
+        } else {
+          exportEndPct = Math.max(pct, exportStartPct + 5);
+          exportCurrentPreviewSec = (exportEndPct / 100) * duration;
+        }
+        updateExportRangeUI();
+        renderExportPreviewFrame();
+      });
+      window.addEventListener('pointerup', function() { drag = null; });
+    })();
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      var rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    // Draws 9:16 video preview frame: ONLY dynamic blur bg + .bg-dim + frosted .ios-widget (NO top bar, NO toast, NO lyrics)
+    function renderExportPreviewFrame() {
+      var cvs = document.getElementById('export-preview-canvas');
+      if (!cvs) return;
+      var ctx = cvs.getContext('2d');
+      var W = cvs.width, H = cvs.height;
+      var tr = getCurrentTrack();
+
+      // 1. Dynamic blurred backdrop
+      ctx.save();
+      ctx.fillStyle = '#07111a';
+      ctx.fillRect(0, 0, W, H);
+      try {
+        ctx.filter = 'blur(' + Math.max(4, Math.round(bgBlurPx * 0.45)) + 'px) brightness(0.75)';
+        ctx.drawImage(activeCoverImgObj, -40, -40, W + 80, H + 80);
+      } catch (e) {
+        var g = ctx.createRadialGradient(W * 0.4, H * 0.35, 10, W * 0.5, H * 0.5, H * 0.7);
+        g.addColorStop(0, '#1e587a');
+        g.addColorStop(0.55, '#112c42');
+        g.addColorStop(1, '#060a12');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+
+      // 2. .bg-dim radial overlay
+      var dim = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, H * 0.65);
+      dim.addColorStop(0, 'rgba(12, 26, 40, 0.12)');
+      dim.addColorStop(1, 'rgba(0, 0, 0, 0.68)');
+      ctx.fillStyle = dim;
+      ctx.fillRect(0, 0, W, H);
+
+      // 3. Centered frosted .ios-widget (radius 36px scaled)
+      var cardW = 304, cardH = 496;
+      var cardX = (W - cardW) / 2, cardY = (H - cardH) / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 16;
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 32);
+      ctx.fillStyle = 'rgba(32, 34, 40, 0.58)';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 32);
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. 1:1 cover
+      var pad = 18;
+      var covSize = cardW - pad * 2;
+      var covX = cardX + pad, covY = cardY + pad;
+      ctx.save();
+      drawRoundRect(ctx, covX, covY, covSize, covSize, 18);
+      ctx.clip();
+      try {
+        ctx.drawImage(activeCoverImgObj, covX, covY, covSize, covSize);
+      } catch (e) {
+        ctx.fillStyle = '#0d1c26';
+        ctx.fillRect(covX, covY, covSize, covSize);
+      }
+      ctx.restore();
+
+      // 5. Title, artist & 6-bar equalizer
+      var metaY = covY + covSize + 24;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText((tr ? tr.title : 'DaeMusic').slice(0, 24), covX, metaY);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.fillText((tr ? tr.artist : 'Dae mw bobo').slice(0, 28), covX, metaY + 19);
+
+      for (var i = 0; i < 6; i++) {
+        var bh = 6 + Math.abs(Math.sin(exportCurrentPreviewSec * 3.2 + i * 0.9)) * 12;
+        var bx = covX + covSize - (6 - i) * 5;
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        drawRoundRect(ctx, bx, metaY + 4 - bh / 2, 2.5, bh, 1.25);
+        ctx.fill();
+      }
+
+      // 6. Progress bar & time
+      var pbY = metaY + 38;
+      var ratio = Math.min(1, Math.max(0, exportCurrentPreviewSec / Math.max(0.1, duration)));
+      drawRoundRect(ctx, covX, pbY, covSize, 5.5, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fill();
+      if (ratio > 0) {
+        drawRoundRect(ctx, covX, pbY, Math.max(6, covSize * ratio), 5.5, 3);
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.font = '500 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(formatColonTime(exportCurrentPreviewSec), covX, pbY + 18);
+      ctx.textAlign = 'right';
+      ctx.fillText('-' + formatColonTime(Math.ceil(Math.max(0, duration - exportCurrentPreviewSec))), covX + covSize, pbY + 18);
+
+      // 7. Playback buttons row (Star | Prev Play Next | Mode)
+      var ctrlY = pbY + 46;
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = '700 22px -apple-system, BlinkMacSystemFont, Arial, sans-serif';
+      ctx.fillText('⏮    ▶    ⏭', W / 2, ctrlY + 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '700 14px -apple-system, BlinkMacSystemFont, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('★', covX + 4, ctrlY + 4);
+      ctx.textAlign = 'right';
+      ctx.fillText('↻', covX + covSize - 4, ctrlY + 4);
+
+      // 8. Volume slider
+      var volY = ctrlY + 30;
+      drawRoundRect(ctx, covX + 22, volY, covSize - 44, 5, 2.5);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fill();
+      drawRoundRect(ctx, covX + 22, volY, (covSize - 44) * (volume / 100), 5, 2.5);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fill();
+
+      // 9. Bottom device pill
+      var pillW = 108, pillH = 26;
+      var pillX = (W - pillW) / 2, pillY = cardY + cardH - 42;
+      drawRoundRect(ctx, pillX, pillY, pillW, pillH, 13);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif';
+      ctx.fillText(document.getElementById('active-device-name').innerText || 'DaeMusic', W / 2, pillY + 17);
+    }
+
+    function startExportRender() {
+      stopExportPreviewPlay();
+      var box = document.getElementById('export-progress-box');
+      var btn = document.getElementById('btn-start-export');
+      var fill = document.getElementById('export-progress-fill');
+      var pctEl = document.getElementById('export-progress-pct');
+      var lblEl = document.getElementById('export-progress-label');
+
+      box.classList.add('active');
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+
+      var pct = 0;
+      var step = (exportPreset === '1080p60') ? 2.4 : (exportPreset === '720p60' ? 3.5 : 5);
+      if (exportRenderTimer) clearInterval(exportRenderTimer);
+      exportRenderTimer = setInterval(function() {
+        pct = Math.min(100, pct + step);
+        fill.style.width = pct.toFixed(0) + '%';
+        pctEl.innerText = pct.toFixed(0) + '%';
+        lblEl.innerText = pct < 100 ? ('Merender ' + exportPreset + '...') : 'Selesai (Simulasi Preview)';
+        if (pct >= 100) {
+          clearInterval(exportRenderTimer);
+          exportRenderTimer = null;
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          showToast('Simulasi ekspor ' + exportPreset + ' selesai 100%!');
+        }
+      }, 90);
+    }
+
+    function cancelExportRender(silent) {
+      if (exportRenderTimer) {
+        clearInterval(exportRenderTimer);
+        exportRenderTimer = null;
+      }
+      document.getElementById('export-progress-box').classList.remove('active');
+      document.getElementById('export-progress-fill').style.width = '0%';
+      document.getElementById('export-progress-pct').innerText = '0%';
+      var btn = document.getElementById('btn-start-export');
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      if (!silent) showToast('Ekspor dibatalkan');
+    }
+
+    // Boot preview
+    window.addEventListener('DOMContentLoaded', function() {
+      onVolumeChange(75);
+      updateBgBlur(42);
+      updatePlayModeUI();
+      loadTrackById('initial-empty');
+      renderPlaylistUI();
+    });
+  </script>
+</body>
+</html>
